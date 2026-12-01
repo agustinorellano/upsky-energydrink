@@ -1515,7 +1515,7 @@ document.addEventListener("DOMContentLoaded", () => {
     upcoming.forEach((c) => grid.appendChild(c));
     cards.forEach((c) => { c.hidden = !upcoming.slice(0, 3).includes(c); });
     const empty = document.getElementById("evEmpty");
-    if (empty) { empty.hidden = upcoming.length > 0; empty.textContent = "No hay eventos próximos por ahora."; }
+    if (empty) { empty.hidden = upcoming.length > 0; empty.textContent = "Estamos armando la agenda. Muy pronto publicamos acá los próximos eventos."; }
   };
 
   const renderList = () => {
@@ -1531,7 +1531,8 @@ document.addEventListener("DOMContentLoaded", () => {
         <div class="agc-body"><h3><a href="${esc(e.url)}">${esc(e.title)}</a></h3><p class="agc-when">${CAL}<span>${esc(shortDate(e))}</span></p><p class="agc-cat"><b>${esc(e.cat || "Evento")}</b>${e.place ? `<span> · ${esc(e.place)}</span>` : ""}</p></div>
         <div class="agc-foot">${CLOCK}<span>${state}</span>${add}</div></article>`;
     }).join("");
-    if (empty) { empty.hidden = shown.length > 0; empty.textContent = "No hay más fechas por ahora."; }
+    if (empty) empty.hidden = true;
+    const sec = document.getElementById("calendario"); if (sec) sec.hidden = shown.length === 0;
   };
 
   const run = () => {
