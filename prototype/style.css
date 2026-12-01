@@ -5274,3 +5274,16 @@ body:has(.evl-sheet) .footer-band { background: #f6f6f8; }
 .fm-list:has(.fm-row.is-active) .fm-row:not(.is-active) { color: rgba(255,255,255,.62); }
 .fm-big i { color: var(--primary-on-dark); }
 .ugc-action { min-width: 24px; min-height: 24px; }
+
+/* Eventos: cartel "Próximamente" cuando no hay eventos cargados */
+.soon{position:relative;overflow:hidden;margin:8px 0 40px;padding:clamp(36px,6vw,72px) clamp(22px,5vw,64px);border-radius:var(--sheet-r,36px);background:#0a0a0c;color:#fff;text-align:center;isolation:isolate}
+.soon[hidden]{display:none}
+.soon:before{content:"";position:absolute;inset:0;background:radial-gradient(70% 70% at 50% 0,rgba(236,31,122,.5),transparent 72%),radial-gradient(45% 60% at 100% 100%,rgba(236,31,122,.22),transparent 75%);z-index:-1}
+.soon-ic{width:68px;height:68px;margin:0 auto 18px;border-radius:50%;display:grid;place-items:center;background:#ec1f7a;box-shadow:0 0 0 10px rgba(236,31,122,.18),0 14px 40px rgba(236,31,122,.55)}
+.soon-ic svg{width:32px;height:32px}
+.soon .soon-k{margin:0 auto 10px;font:700 .8rem/1 Manrope,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#ff6fae}
+.soon h2{margin:0 0 14px;font:italic 900 clamp(2rem,6vw,4rem)/1 Archivo,Oswald,sans-serif;text-transform:uppercase;color:#fff}
+.soon h2 span{color:#ec1f7a}
+.soon p{margin:0 auto 26px;max-width:46ch;color:rgba(255,255,255,.78);font-size:clamp(.95rem,1.6vw,1.1rem);line-height:1.55}
+.soon-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.evl-bar[hidden]{display:none}

@@ -1515,7 +1515,8 @@ document.addEventListener("DOMContentLoaded", () => {
     upcoming.forEach((c) => grid.appendChild(c));
     cards.forEach((c) => { c.hidden = !upcoming.slice(0, 3).includes(c); });
     const empty = document.getElementById("evEmpty");
-    if (empty) { empty.hidden = upcoming.length > 0; empty.textContent = "Estamos armando la agenda. Muy pronto publicamos acá los próximos eventos."; }
+    if (empty) empty.hidden = upcoming.length > 0;
+    const bar = document.querySelector(".evl-bar"); if (bar) bar.hidden = upcoming.length === 0;
   };
 
   const renderList = () => {
