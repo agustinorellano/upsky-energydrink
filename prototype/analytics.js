@@ -1,7 +1,7 @@
 // UP SKY · estadísticas simples y privadas (se ven en el panel, sección "Estadísticas").
 // Registra solo: visita a una página, clic en WhatsApp, "agregar al carrito", qué ficha de producto o evento
 // se abrió, qué video de Comunidad llegó a verse y, en la primera visita de cada sesión, de dónde llegó
-// (solo el dominio de origen o la etiqueta utm_source, nunca la dirección completa).
+// (solo el dominio de origen o la etiqueta utm_source, nunca la dirección completa) y la etiqueta utm_campaign si el link la trae.
 // NO guarda nombres, IP, cookies ni datos personales: apenas la página, el tipo de
 // dispositivo y un identificador aleatorio que vive en la pestaña (sessionStorage).
 // Los robots y navegadores automatizados no se cuentan.
@@ -44,25 +44,27 @@
     for (const [re, name] of known) if (re.test(host)) return name;
     return host.replace(/[^a-z0-9._-]/g, "").slice(0, 40) || "directo";
   }
-  let source = null;
+  // Etiqueta de campaña (utm_campaign): la generan los links del panel (Marketing → Links y QR) para medir cada uno.
+  const detectCampaign = () => (new URLSearchParams(location.search).get("utm_campaign") || "").toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 40) || null;
+  let source = null, campaign = null;
   try {
-    if (!sessionStorage.getItem("upsky-src")) { sessionStorage.setItem("upsky-src", "1"); source = detectSource(); }
-  } catch { source = detectSource(); }
+    if (!sessionStorage.getItem("upsky-src")) { sessionStorage.setItem("upsky-src", "1"); source = detectSource(); campaign = detectCampaign(); }
+  } catch { source = detectSource(); campaign = detectCampaign(); }
 
   let sent = 0; // tope por página abierta, por si algo se repite sin control
-  function send(type, target, src) {
+  function send(type, target, src, camp) {
     if (++sent > 40) return;
     try {
       fetch(`${CFG.url}/rest/v1/analytics_events`, {
         method: "POST",
         keepalive: true,
         headers: { apikey: CFG.key, "Content-Type": "application/json", Prefer: "return=minimal" },
-        body: JSON.stringify({ type, page, target: target ? clip(target, 120) : null, session: sid, device, ...(src ? { source: src } : {}) }),
+        body: JSON.stringify({ type, page, target: target ? clip(target, 120) : null, session: sid, device, ...(src ? { source: src } : {}), ...(camp ? { campaign: camp } : {}) }),
       }).catch(() => {});
     } catch { /* sin conexión: no pasa nada */ }
   }
 
-  send("view", null, source);
+  send("view", null, source, campaign);
 
   // Ficha de producto (/p/...): el nombre viene en la propia página.
   if (page === "detalle") {

@@ -42,6 +42,19 @@ await p.context().close();
 ok('utm_source gana al referido y se limpia', sent[0].source === 'news_letterdic', JSON.stringify(sent[0]));
 await p.context().close();
 
+// 2b) Etiqueta de campaña de los links del panel: solo en la primera visita y limpia
+({ sent, p } = await visit(`${HOST}/catalogo.html?utm_source=instagram&utm_campaign=Catalogo-IG_a1b2%20<x>`));
+ok('utm_campaign se guarda limpia junto al origen', sent[0].campaign === 'catalogo-ig_a1b2x' && sent[0].source === 'instagram', JSON.stringify(sent[0]));
+await p.goto(`${HOST}/index.html`); await p.waitForTimeout(600);
+ok('la segunda página no repite la campaña', !('campaign' in sent.filter(x => x.page === 'inicio' && x.type === 'view')[0]));
+await p.context().close();
+({ sent, p } = await visit(`${HOST}/p/pack-x6-12?utm_source=qr&utm_campaign=pack-qr-9z8y`));
+ok('en una ficha de producto también se mide la campaña', sent.some(x => x.type === 'view' && x.page === 'detalle' && x.campaign === 'pack-qr-9z8y' && x.source === 'qr'), JSON.stringify(sent[0]));
+await p.context().close();
+({ sent, p } = await visit(`${HOST}/index.html`));
+ok('sin utm_campaign no se manda el campo', !('campaign' in sent[0]));
+await p.context().close();
+
 // 3) Directo, desde el propio sitio y desde un dominio desconocido
 ({ sent, p } = await visit(`${HOST}/index.html`)); ok('sin referencia: directo', sent[0].source === 'directo'); await p.context().close();
 ({ sent, p } = await visit(`${HOST}/index.html`, { referer: `${HOST}/eventos.html` })); ok('referencia del propio sitio: directo', sent[0].source === 'directo'); await p.context().close();
