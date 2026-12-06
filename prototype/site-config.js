@@ -42,6 +42,11 @@
   // 5493454143901 → "+54 9 345 414-3901"; otros países: "+número"
   const fmtWa = (n) => { const m = /^549(\d{3})(\d{3})(\d{4})$/.exec(n); return m ? `+54 9 ${m[1]} ${m[2]}-${m[3]}` : "+" + n; };
 
+  // ── Modo editor: la web dentro del panel (marco con ?editor=1). Solo recibe cambios de quien la enmarca (el panel), nunca de otro sitio. ──
+  const EDITOR_ORIGINS = ["https://upsky-cms.vercel.app"];
+  const IN_EDITOR = window.parent !== window && /(^|[?&])editor=1(&|$)/.test(location.search);
+  if (IN_EDITOR) document.documentElement.classList.add("ed-mode");
+
   const S = (window.UPSKY_SITE = { contact: { ...DEFAULT_CONTACT }, texts: {}, aviso: null, fmtWa });
   S.waUrl = (text) => `https://wa.me/${S.contact.whatsapp}` + (text ? `?text=${encodeURIComponent(text)}` : "");
 
@@ -135,7 +140,7 @@
     const a = S.aviso, text = a && str(a.texto, 160);
     if (!text) { if (bar) bar.remove(); document.documentElement.classList.remove("has-notice"); setNoticeHeight(0); return; }
     const id = hash(text + "|" + str(a.boton_texto, 30) + "|" + str(a.destino, 20));
-    if (lsGet(NOTICE_KEY) === id) { if (bar) bar.remove(); document.documentElement.classList.remove("has-notice"); setNoticeHeight(0); return; }
+    if (!IN_EDITOR && lsGet(NOTICE_KEY) === id) { if (bar) bar.remove(); document.documentElement.classList.remove("has-notice"); setNoticeHeight(0); return; }
     if (!bar) {
       bar = el("aside", { id: "siteNotice", className: "site-notice" });
       bar.setAttribute("aria-label", "Aviso");
@@ -145,7 +150,7 @@
     const href = dest === "whatsapp" ? S.waUrl("Hola! Vi el aviso en el sitio de UP SKY.") : NOTICE_TO[dest] || "";
     const close = el("button", { type: "button", className: "site-notice-x", textContent: "×" });
     close.setAttribute("aria-label", "Cerrar aviso");
-    close.addEventListener("click", () => { lsSet(NOTICE_KEY, id); applyNotice(); });
+    close.addEventListener("click", () => { if (IN_EDITOR) return; lsSet(NOTICE_KEY, id); applyNotice(); });
     const parts = [el("span", { className: "site-notice-text", textContent: text })];
     if (btnText && href) { const b = link(btnText, href); b.className = "site-notice-btn"; parts.push(b); }
     bar.replaceChildren(...parts, close);
@@ -172,7 +177,7 @@
     });
     S.texts = texts; S.contact = validContact(contact); S.aviso = aviso;
   }
-  try { const c = JSON.parse(lsGet(CACHE_KEY) || "null"); if (c && Array.isArray(c.rows)) adopt(c.rows); } catch (e) { /* caché dañada: se ignora */ }
+  if (!IN_EDITOR) try { const c = JSON.parse(lsGet(CACHE_KEY) || "null"); if (c && Array.isArray(c.rows)) adopt(c.rows); } catch (e) { /* caché dañada: se ignora */ }
 
   async function fresh() {
     const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 6000);
@@ -186,6 +191,43 @@
     finally { clearTimeout(t); }
   }
 
-  const start = () => { applyAll(); fresh(); };
+  // ── Editor: recibe del panel lo que se está escribiendo y avisa qué se tocó ──
+  const pageName = (location.pathname.split("/").pop() || "index").replace(/\.html$/, "");
+  const tell = (msg) => EDITOR_ORIGINS.forEach((o) => { try { window.parent.postMessage(msg, o); } catch (e) { /* sin panel: nada */ } });
+  const selKey = (t) => {
+    if (t.closest("#siteNotice")) return "aviso";
+    const x = t.closest("[data-txt]"); if (x) return "txt:" + x.dataset.txt;
+    if (t.closest("[data-contact]")) return "contacto";
+    if (t.closest(".tyc-doc")) return "txt:terminos.texto";
+    return "";
+  };
+  function highlight(key) {
+    $$(".ed-sel").forEach((e) => e.classList.remove("ed-sel"));
+    let els = [];
+    if (key === "aviso") els = $$("#siteNotice");
+    else if (key === "contacto") els = $$("[data-contact]");
+    else if (key === "txt:terminos.texto") els = $$(".tyc-doc");
+    else if (/^txt:[a-z_0-9.]+$/i.test(key || "")) els = $$(`[data-txt="${key.slice(4)}"]`);
+    els.forEach((e) => e.classList.add("ed-sel"));
+    if (els[0]) els[0].scrollIntoView({ block: "center", behavior: "smooth" });
+  }
+  function startEditor() {
+    window.addEventListener("message", (e) => {
+      if (!EDITOR_ORIGINS.includes(e.origin) || e.source !== window.parent) return;
+      const m = e.data || {};
+      if (m.t === "set") { S.texts = m.texts && typeof m.texts === "object" ? m.texts : {}; S.contact = validContact(m.contact); S.aviso = m.aviso && typeof m.aviso === "object" ? m.aviso : null; applyAll(); }
+      else if (m.t === "hl") highlight(String(m.key || ""));
+    });
+    // Un toque en un texto lo elige; los links de la web no sacan de la página que se está editando
+    document.addEventListener("click", (e) => {
+      const key = selKey(e.target);
+      if (key) { e.preventDefault(); e.stopPropagation(); highlight(key); tell({ t: "select", key }); return; }
+      const a = e.target.closest("a[href]");
+      if (a && !(a.getAttribute("href") || "").startsWith("#")) e.preventDefault();
+    }, true);
+    tell({ t: "ready", page: pageName });
+  }
+
+  const start = () => { applyAll(); if (IN_EDITOR) startEditor(); else fresh(); };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();

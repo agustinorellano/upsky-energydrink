@@ -168,6 +168,38 @@ await p.context().close();
   await ctx.close();
 }
 
+// ── Modo editor (la web dentro del panel) ──
+{
+  const vj = JSON.parse(fs.readFileSync(path.join(root, '..', 'vercel.json'), 'utf8'));
+  const hs = vj.headers[0].headers, csp = hs.find(h => h.key === 'Content-Security-Policy').value;
+  ok('encabezados: solo el panel puede mostrar la web en un marco', /frame-ancestors https:\/\/upsky-cms\.vercel\.app(;|$)/.test(csp) && !/frame-ancestors[^;]*\*/.test(csp) && !hs.some(h => h.key === 'X-Frame-Options'));
+}
+{
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, userAgent: 'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Mobile Safari/537.36' }); // navegador "normal": el contador descarta a los robots
+  // la web directa con ?editor=1 NO entra en modo editor y sí cuenta la visita
+  const sent = []; const top = await ctx.newPage();
+  await top.route(`${HOST}/**`, r => { const u = new URL(r.request().url()); const fp = path.join(root, u.pathname === '/' ? '/index.html' : u.pathname); fs.existsSync(fp) ? r.fulfill({ contentType: TYPES[path.extname(fp).slice(1)] || 'application/octet-stream', body: fs.readFileSync(fp) }) : r.abort(); });
+  await top.route('https://stwyjbxmkwgwjwmctpki.supabase.co/**', r => { if (r.request().url().includes('analytics_events')) sent.push(1); return r.fulfill({ contentType: 'application/json', body: '[]' }); });
+  await top.route('https://fonts.*/**', r => r.abort());
+  await top.addInitScript(() => Object.defineProperty(navigator, 'webdriver', { get: () => false }));
+  await top.goto(`${HOST}/index.html?editor=1`); await top.waitForTimeout(900);
+  ok('editor: la web abierta sola con ?editor=1 no se convierte en editor', await top.evaluate(() => !document.documentElement.classList.contains('ed-mode')) && sent.length >= 1, `visitas contadas: ${sent.length}`);
+  // enmarcada por otro sitio: se activa el modo (por el marco) pero solo obedece al panel
+  const evil = await ctx.newPage(); const sent2 = [];
+  await evil.route('https://evil.test/**', r => r.fulfill({ contentType: 'text/html', body: `<!doctype html><iframe id="f" src="${HOST}/index.html?editor=1" width="1200" height="800"></iframe>` }));
+  await evil.route(`${HOST}/**`, r => { const u = new URL(r.request().url()); const fp = path.join(root, u.pathname === '/' ? '/index.html' : u.pathname); fs.existsSync(fp) ? r.fulfill({ contentType: TYPES[path.extname(fp).slice(1)] || 'application/octet-stream', body: fs.readFileSync(fp) }) : r.abort(); });
+  await evil.route('https://stwyjbxmkwgwjwmctpki.supabase.co/**', r => { if (r.request().url().includes('analytics_events')) sent2.push(1); return r.fulfill({ contentType: 'application/json', body: '[]' }); });
+  await evil.route('https://fonts.*/**', r => r.abort());
+  await evil.addInitScript(() => Object.defineProperty(navigator, 'webdriver', { get: () => false }));
+  await evil.goto('https://evil.test/'); await evil.waitForTimeout(1200);
+  await evil.evaluate(() => document.getElementById('f').contentWindow.postMessage({ t: 'set', texts: { inicio: { hero_titulo: 'HACKEADO' } }, contact: { whatsapp: '5490000000000' } }, '*'));
+  await evil.waitForTimeout(400);
+  const fr = evil.frames().find(f => f.url().includes('index.html'));
+  ok('editor: un sitio ajeno que enmarque la web no puede cambiarle textos ni contacto', !(await fr.locator('h1').first().evaluate(e => e.textContent)).includes('HACKEADO') && await fr.locator('a[href*="wa.me/"]').evaluateAll(as => as.every(a => a.href.includes('5493454143901'))));
+  ok('editor: la web dentro de un marco con ?editor=1 no cuenta como visita', sent2.length === 0, `visitas contadas: ${sent2.length}`);
+  await ctx.close();
+}
+
 // ── Todas las páginas cargan sin errores ──
 for (const f of ['index.html', 'catalogo.html', 'eventos.html', 'evento.html', 'negocios.html', 'producto.html', 'terminos.html', 'arrepentimiento.html']) {
   const v = await visit(f, { rows: [CONTACTO, AVISO] });
