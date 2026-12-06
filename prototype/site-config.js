@@ -47,7 +47,7 @@
   const IN_EDITOR = window.parent !== window && /(^|[?&])editor=1(&|$)/.test(location.search);
   if (IN_EDITOR) document.documentElement.classList.add("ed-mode");
 
-  const S = (window.UPSKY_SITE = { contact: { ...DEFAULT_CONTACT }, texts: {}, aviso: null, faq: null, fmtWa });
+  const S = (window.UPSKY_SITE = { contact: { ...DEFAULT_CONTACT }, texts: {}, aviso: null, faq: null, popup: null, fmtWa });
   S.waUrl = (text) => `https://wa.me/${S.contact.whatsapp}` + (text ? `?text=${encodeURIComponent(text)}` : "");
 
   // ── Textos [data-txt="pagina.clave"] ──
@@ -131,6 +131,8 @@
     if (toc) toc.replaceChildren(...blocks.map((b, i) => el("li", {}, el("a", { href: "#s" + (i + 1), textContent: b.title }))));
   }
 
+  S.inline = inline; // lo usa el popup del newsletter para el texto de consentimiento
+
   // ── Barra de aviso (arriba de todo el sitio) ──
   const NOTICE_TO = { catalogo: "catalogo.html", eventos: "eventos.html", negocios: "negocios.html", producto: "producto.html", contacto: "index.html#contacto" };
   const hash = (s) => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return String(h >>> 0); };
@@ -178,6 +180,7 @@
 
   function applyAll() {
     applyTexts(); applyContact(); applyFaq();
+    document.dispatchEvent(new CustomEvent("upsky-site")); // avisa a newsletter.js que cambió la configuración
     const t = S.texts.terminos;
     if (t && str(t.texto, 40000)) renderTyc(str(t.texto, 40000));
     applyNotice();
@@ -185,23 +188,24 @@
 
   // ── Datos: primero lo último guardado (sin parpadeo), después lo nuevo de la base ──
   function adopt(rows) {
-    const texts = {}, faq = []; let contact = null, aviso = null;
+    const texts = {}, faq = []; let contact = null, aviso = null, popup = null;
     rows.forEach((r) => {
       const d = r.data || {};
       if (r.section === "textos" && d.slot) texts[String(d.slot).replace(/^textos_/, "")] = d;
       else if (r.section === "contacto") contact = d;
       else if (r.section === "aviso") aviso = d;
+      else if (r.section === "popup") popup = d;
       else if (r.section === "faq") faq.push({ ...d, _id: r.id });
     });
     // Sin ninguna pregunta visible, la web conserva las suyas de siempre
-    S.texts = texts; S.contact = validContact(contact); S.aviso = aviso; S.faq = faq.length ? faq : null;
+    S.texts = texts; S.contact = validContact(contact); S.aviso = aviso; S.popup = popup; S.faq = faq.length ? faq : null;
   }
   if (!IN_EDITOR) try { const c = JSON.parse(lsGet(CACHE_KEY) || "null"); if (c && Array.isArray(c.rows)) adopt(c.rows); } catch (e) { /* caché dañada: se ignora */ }
 
   async function fresh() {
     const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 6000);
     try {
-      const r = await fetch(`${CFG.url}/rest/v1/items?select=id,section,data&section=in.(textos,contacto,aviso,faq)&order=position.asc`, { headers: { apikey: CFG.key }, signal: ctl.signal });
+      const r = await fetch(`${CFG.url}/rest/v1/items?select=id,section,data&section=in.(textos,contacto,aviso,faq,popup)&order=position.asc`, { headers: { apikey: CFG.key }, signal: ctl.signal });
       if (!r.ok) throw new Error(r.status);
       const rows = await r.json();
       const next = JSON.stringify({ rows });
