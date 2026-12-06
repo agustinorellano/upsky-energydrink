@@ -5302,3 +5302,39 @@ html.has-notice body { padding-top: var(--notice-h, 0px); }
 .ed-mode [data-txt]:hover, .ed-mode [data-contact]:hover, .ed-mode .tyc-doc:hover, .ed-mode .site-notice:hover, .ed-mode .faq-item[data-faq-id]:hover { outline: 2px dashed #ff5fa8; outline-offset: 3px; }
 .ed-mode .ed-sel { outline: 3px solid #ff5fa8 !important; outline-offset: 3px; }
 .ed-mode .ua-launcher, .ed-mode .ua-panel, .ed-mode .site-notice-x { display: none !important; }
+
+/* -- Popup de newsletter (se enciende desde el panel). -- */
+html.nl-open { overflow: hidden; }
+.nl-overlay { position: fixed; inset: 0; z-index: 140; display: grid; place-items: center; padding: 16px; background: rgba(5, 5, 8, 0.72); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); animation: nl-fade 0.25s ease-out; }
+.nl-card { position: relative; display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr); width: min(780px, 100%); max-height: calc(100dvh - 32px); overflow: auto; border-radius: 22px; background: #121216; color: #f5f5f7; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6); border: 1px solid rgba(255, 255, 255, 0.1); animation: nl-pop 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.nl-card--solo { grid-template-columns: 1fr; width: min(460px, 100%); }
+.nl-img { min-height: 100%; background: #0a0a0c; }
+.nl-img img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.nl-body { display: grid; align-content: center; gap: 12px; padding: 34px 30px; text-align: center; }
+.nl-logo { justify-self: center; height: auto; margin-bottom: 4px; }
+.nl-body h2 { margin: 0; font: 800 clamp(1.5rem, 4vw, 2rem) / 1.08 Archivo, Oswald, sans-serif; text-transform: uppercase; letter-spacing: 0.01em; }
+.nl-sub { margin: 0; color: #c9c9d1; font-size: 0.98rem; line-height: 1.5; }
+.nl-form { display: grid; gap: 10px; margin-top: 6px; }
+.nl-form input[type=email] { width: 100%; box-sizing: border-box; padding: 14px 18px; border-radius: 999px; border: 2px solid rgba(255, 255, 255, 0.35); background: #1c1c22; color: #fff; font: inherit; font-size: 1rem; }
+.nl-form input[type=email]::placeholder { color: #a3a3ad; }
+.nl-form input[type=email]:focus { outline: none; border-color: var(--primary-color); box-shadow: 0 0 0 3px rgba(209, 18, 102, 0.35); }
+.nl-hp { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; opacity: 0; }
+.nl-btn { padding: 14px 18px; border: 0; border-radius: 999px; background: var(--primary-color); color: #fff; font: 800 1rem Manrope, sans-serif; cursor: pointer; }
+.nl-btn:hover { filter: brightness(1.1); }
+.nl-btn:disabled { opacity: 0.6; cursor: default; }
+.nl-btn:focus-visible, .nl-x:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.nl-err { margin: 0; padding: 8px 12px; border-radius: 12px; background: #4a1020; color: #ffd0d8; font-size: 0.88rem; }
+.nl-ok { margin: 6px 0 0; font-size: 1.1rem; font-weight: 700; color: #fff; }
+.nl-legal { margin: 4px 0 0; color: #a9a9b3; font-size: 0.74rem; line-height: 1.45; }
+.nl-legal a { color: #ff8fc2; text-decoration: underline; }
+.nl-x { position: absolute; top: 10px; right: 10px; z-index: 2; width: 40px; height: 40px; border: 0; border-radius: 50%; background: rgba(0, 0, 0, 0.45); color: #fff; font-size: 1.7rem; line-height: 1; cursor: pointer; }
+.nl-x:hover { background: rgba(0, 0, 0, 0.7); }
+@keyframes nl-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes nl-pop { from { opacity: 0; transform: translateY(14px) scale(0.98); } to { opacity: 1; transform: none; } }
+@media (max-width: 700px) {
+  .nl-card { grid-template-columns: 1fr; }
+  .nl-img { height: 150px; min-height: 0; }
+  .nl-body { padding: 24px 20px 26px; }
+}
+@media (prefers-reduced-motion: reduce) { .nl-overlay, .nl-card { animation: none; } }
+.ed-mode .nl-overlay { display: none !important; }
