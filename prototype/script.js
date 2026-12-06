@@ -588,7 +588,8 @@ document.addEventListener("DOMContentLoaded", () => {
   // ---------- Carrito ----------
   // Prototipo: sin backend ni pasarela de pago. El "checkout" arma un
   // mensaje de WhatsApp con el pedido, que es como ya opera la marca.
-  const WHATSAPP_NUMBER = "5493454143901";
+  // El número sale de site-config.js (editable desde el CMS); si no cargó, se usa el de siempre.
+  const waNumber = () => (window.UPSKY_SITE && window.UPSKY_SITE.contact.whatsapp) || "5493454143901";
   const CART_STORAGE_KEY = "upsky-cart-v2";
 
   const cartButton = document.getElementById("cartButton");
@@ -804,7 +805,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       window.open(
-        `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`,
+        `https://wa.me/${waNumber()}?text=${encodeURIComponent(message)}`,
         "_blank"
       );
     });

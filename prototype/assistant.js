@@ -3,7 +3,9 @@
 (() => {
   "use strict";
 
-  const WA = "5493454143901";
+  // Datos de contacto: salen de site-config.js (editables desde el CMS)
+  const CT = () => (window.UPSKY_SITE && window.UPSKY_SITE.contact) || { whatsapp: "5493454143901", email: "upskyenergydrink@gmail.com", direccion: "San Luis 318, Concordia, Entre Ríos, Argentina", instagram: "upskyenergydrink" };
+  const WA_NUM = () => CT().whatsapp;
   const money = (n) => "$" + n.toLocaleString("es-AR");
 
   /* ------------------------------ CONTENIDO ------------------------------ */
@@ -27,8 +29,8 @@
     origen: ["¿Es de industria nacional?", "Sí, UP SKY es <b>Industria Argentina</b>. Se presenta en botella de vidrio de 355 cc."],
     donde: ["¿Dónde puedo comprar?", "Desde el catálogo de esta web. Nosotros te direccionamos al distribuidor más cercano a tu domicilio."],
     envios: ["¿Hacen envíos?", "Sí, hacemos envíos. Enviamos a todo el país: despachamos dentro de los 7 días y la entrega final depende del destino. Coordinamos el costo por WhatsApp. Los precios publicados no incluyen envío."],
-    ubicacion: ["¿Dónde están?", "Estamos en <b>San Luis 318, Concordia, Entre Ríos</b>."],
-    contacto: ["¿Cómo los contacto?", "Por WhatsApp (el botón de abajo), por email a <b>upskyenergydrink@gmail.com</b> o por Instagram <b>@upskyenergydrink</b>."],
+    get ubicacion() { return ["¿Dónde están?", "Estamos en <b>" + esc(CT().direccion) + "</b>."]; },
+    get contacto() { return ["¿Cómo los contacto?", "Por WhatsApp (el botón de abajo), por email a <b>" + esc(CT().email) + "</b> o por Instagram <b>@" + esc(CT().instagram) + "</b>."]; },
     arrepentimiento: ["¿Puedo arrepentirme de una compra?", "Sí. Si compraste a distancia, podés revocar la compra dentro de los <b>10 días corridos</b> de recibir el producto, sin costo. Usá el <a href=\"arrepentimiento.html\">Botón de arrepentimiento</a>."],
     conservacion: ["¿Cómo se conserva?", "Una vez abierta, se recomienda consumirla en el día y conservarla refrigerada."],
     consumo: ["¿Cuánto puedo tomar?", "No se recomienda consumirla en exceso y es un producto para <b>mayores de 18 años</b>. Si tenés una condición de salud o estás embarazada o en lactancia, consultá antes con tu médico."],
@@ -88,7 +90,7 @@
   const norm = (s) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9ñ ]/g, " ").replace(/\s+/g, " ").trim();
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const waLink = (text) => `https://wa.me/${WA}?text=${encodeURIComponent(text)}`;
+  const waLink = (text) => `https://wa.me/${WA_NUM()}?text=${encodeURIComponent(text)}`;
   const onPage = (name) => location.pathname.replace(/\.html$/, "").endsWith("/" + name) || location.pathname.endsWith(name + ".html");
 
   const IC = {
