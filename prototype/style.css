@@ -5298,7 +5298,7 @@ body:has(.evl-sheet) .footer-band { background: #f6f6f8; }
 html.has-notice body { padding-top: var(--notice-h, 0px); }
 
 /* -- Modo editor del panel (la web dentro de un marco con ?editor=1): lo editable se resalta y se puede tocar. -- */
-.ed-mode [data-txt], .ed-mode [data-contact], .ed-mode .site-notice, .ed-mode .tyc-doc { cursor: pointer; }
-.ed-mode [data-txt]:hover, .ed-mode [data-contact]:hover, .ed-mode .tyc-doc:hover, .ed-mode .site-notice:hover { outline: 2px dashed #ff5fa8; outline-offset: 3px; }
+.ed-mode [data-txt], .ed-mode [data-contact], .ed-mode .site-notice, .ed-mode .tyc-doc, .ed-mode .faq-item[data-faq-id] { cursor: pointer; }
+.ed-mode [data-txt]:hover, .ed-mode [data-contact]:hover, .ed-mode .tyc-doc:hover, .ed-mode .site-notice:hover, .ed-mode .faq-item[data-faq-id]:hover { outline: 2px dashed #ff5fa8; outline-offset: 3px; }
 .ed-mode .ed-sel { outline: 3px solid #ff5fa8 !important; outline-offset: 3px; }
 .ed-mode .ua-launcher, .ed-mode .ua-panel, .ed-mode .site-notice-x { display: none !important; }

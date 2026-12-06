@@ -23,7 +23,7 @@ async function visit(page, { rows = [], width = 1280, height = 900, ctx: shared,
   });
   await p.route('https://stwyjbxmkwgwjwmctpki.supabase.co/**', async r => {
     const url = r.request().url();
-    if (url.includes('section=in.(textos,contacto,aviso)')) {
+    if (url.includes('section=in.(textos')) {
       if (slow) await new Promise(res => setTimeout(res, slow));
       return rows === null ? r.abort() : r.fulfill({ contentType: 'application/json', body: JSON.stringify(rows) });
     }
@@ -165,6 +165,34 @@ await p.context().close();
   ok('caché: sin red, se ve lo último guardado (no el texto original)', (await T(second.p, 'h1')).startsWith('Texto guardado'));
   const third = await visit('index.html', { rows: [], ctx });
   ok('caché: si el cliente borra el texto, vuelve el original', (await T(third.p, 'h1')).startsWith('Más energía'));
+  await ctx.close();
+}
+
+// ── Preguntas frecuentes (lista del CMS) ──
+const faq = (id, donde, pregunta, respuesta) => ({ id, section: 'faq', data: { donde, pregunta, respuesta } });
+const FAQS = [faq('f1', 'inicio', '¿Hacen envíos?', 'Sí, a todo el país.\n\nCoordinamos por [WhatsApp](wa).'), faq('f2', 'producto', '¿Es vegano?', 'La taurina es sintética. Mirá el [catálogo](catalogo.html).'), faq('f3', 'inicio', '¿Tiene alcohol? <b>no</b>', 'No. Escribinos a {{email}} o abrí [esto](javascript:alert(1)).'), faq('f4', 'inicio', '', 'Sin pregunta: no se muestra')];
+({ p, errs } = await visit('index.html', { rows: FAQS }));
+ok('preguntas: el Inicio muestra las del CMS, en orden, y no las originales', (await p.locator('[data-faq=inicio] .faq-item').count()) === 2 && await T(p, '[data-faq=inicio] .faq-item:nth-child(1) summary') === '¿Hacen envíos?' && !(await T(p, '[data-faq=inicio]')).includes('¿Tiene colorante?'));
+ok('preguntas: las de "producto" no aparecen en el Inicio y las vacías se saltean', !(await T(p, '[data-faq=inicio]')).includes('vegano') && !(await T(p, '[data-faq=inicio]')).includes('Sin pregunta'));
+ok('preguntas: la respuesta separa párrafos y arma los links (WhatsApp con el número de contacto)', (await p.locator('[data-faq=inicio] .faq-item').first().locator('p').count()) === 2 && (await p.locator('[data-faq=inicio] .faq-item').first().locator('a').getAttribute('href')).startsWith('https://wa.me/5493454143901'));
+ok('preguntas: HTML escrito se ve como texto, {{email}} usa el contacto y un link con javascript: no es link', await p.evaluate(() => { const q = document.querySelectorAll('[data-faq=inicio] .faq-item')[1]; return q.querySelector('summary').textContent.includes('<b>no</b>') && !q.querySelector('summary b') && q.querySelector('a[href^="mailto:upskyenergydrink@gmail.com"]') && ![...q.querySelectorAll('a')].some(a => /javascript/i.test(a.href)); }));
+ok('preguntas: se pueden abrir y cerrar como siempre (details)', await p.evaluate(() => { const d = document.querySelector('[data-faq=inicio] details'); d.open = true; return d.open && d.querySelector('p').offsetHeight > 0; }));
+ok('preguntas: sin errores de JavaScript', errs.length === 0, errs.join(' | '));
+await p.context().close();
+({ p } = await visit('producto.html', { rows: FAQS }));
+ok('preguntas: la página del producto muestra solo las suyas', (await p.locator('[data-faq=producto] .faq-item').count()) === 1 && await T(p, '[data-faq=producto] summary') === '¿Es vegano?' && (await p.locator('[data-faq=producto] a[href="catalogo.html"]').count()) === 1);
+await p.context().close();
+({ p } = await visit('index.html', { rows: [] }));
+ok('preguntas: sin ninguna visible, la web conserva las de siempre', (await p.locator('[data-faq=inicio] .faq-item').count()) === 6);
+await p.context().close();
+({ p } = await visit('producto.html', { rows: null }));
+ok('preguntas: sin conexión también quedan las de siempre', (await p.locator('[data-faq=producto] .faq-item').count()) === 4);
+await p.context().close();
+{
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const first = await visit('index.html', { rows: FAQS, ctx }); await first.p.close();
+  const second = await visit('index.html', { rows: null, ctx });
+  ok('preguntas: la segunda visita muestra lo último guardado aun sin red', (await second.p.locator('[data-faq=inicio] .faq-item').count()) === 2);
   await ctx.close();
 }
 
