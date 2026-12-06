@@ -47,7 +47,7 @@
   const IN_EDITOR = window.parent !== window && /(^|[?&])editor=1(&|$)/.test(location.search);
   if (IN_EDITOR) document.documentElement.classList.add("ed-mode");
 
-  const S = (window.UPSKY_SITE = { contact: { ...DEFAULT_CONTACT }, texts: {}, aviso: null, fmtWa });
+  const S = (window.UPSKY_SITE = { contact: { ...DEFAULT_CONTACT }, texts: {}, aviso: null, faq: null, fmtWa });
   S.waUrl = (text) => `https://wa.me/${S.contact.whatsapp}` + (text ? `?text=${encodeURIComponent(text)}` : "");
 
   // ── Textos [data-txt="pagina.clave"] ──
@@ -159,8 +159,25 @@
   }
   window.addEventListener("resize", () => { const bar = document.getElementById("siteNotice"); if (bar) setNoticeHeight(bar.offsetHeight); });
 
+  // ── Preguntas frecuentes: la lista del CMS reemplaza a la escrita en la página (data-faq="inicio" o "producto") ──
+  function applyFaq() {
+    $$("[data-faq]").forEach((box) => {
+      if (box._def === undefined) box._def = Array.from(box.childNodes);
+      if (!S.faq) { box.replaceChildren(...box._def); return; }
+      const where = box.dataset.faq;
+      const items = S.faq.filter((q) => (q.donde === "producto" ? "producto" : "inicio") === where && str(q.pregunta, 200) && str(q.respuesta, 1500));
+      box.replaceChildren(...items.map((q) => {
+        const d = el("details", { className: "faq-item" });
+        if (q._id) d.dataset.faqId = q._id;
+        d.append(el("summary", { textContent: str(q.pregunta, 200) }));
+        str(q.respuesta, 1500).split(/\n\s*\n/).forEach((par) => d.append(el("p", {}, inline(par.replace(/\n/g, " ")))));
+        return d;
+      }));
+    });
+  }
+
   function applyAll() {
-    applyTexts(); applyContact();
+    applyTexts(); applyContact(); applyFaq();
     const t = S.texts.terminos;
     if (t && str(t.texto, 40000)) renderTyc(str(t.texto, 40000));
     applyNotice();
@@ -168,21 +185,23 @@
 
   // ── Datos: primero lo último guardado (sin parpadeo), después lo nuevo de la base ──
   function adopt(rows) {
-    const texts = {}; let contact = null, aviso = null;
+    const texts = {}, faq = []; let contact = null, aviso = null;
     rows.forEach((r) => {
       const d = r.data || {};
       if (r.section === "textos" && d.slot) texts[String(d.slot).replace(/^textos_/, "")] = d;
       else if (r.section === "contacto") contact = d;
       else if (r.section === "aviso") aviso = d;
+      else if (r.section === "faq") faq.push({ ...d, _id: r.id });
     });
-    S.texts = texts; S.contact = validContact(contact); S.aviso = aviso;
+    // Sin ninguna pregunta visible, la web conserva las suyas de siempre
+    S.texts = texts; S.contact = validContact(contact); S.aviso = aviso; S.faq = faq.length ? faq : null;
   }
   if (!IN_EDITOR) try { const c = JSON.parse(lsGet(CACHE_KEY) || "null"); if (c && Array.isArray(c.rows)) adopt(c.rows); } catch (e) { /* caché dañada: se ignora */ }
 
   async function fresh() {
     const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 6000);
     try {
-      const r = await fetch(`${CFG.url}/rest/v1/items?select=section,data&section=in.(textos,contacto,aviso)&order=position.asc`, { headers: { apikey: CFG.key }, signal: ctl.signal });
+      const r = await fetch(`${CFG.url}/rest/v1/items?select=id,section,data&section=in.(textos,contacto,aviso,faq)&order=position.asc`, { headers: { apikey: CFG.key }, signal: ctl.signal });
       if (!r.ok) throw new Error(r.status);
       const rows = await r.json();
       const next = JSON.stringify({ rows });
@@ -197,6 +216,7 @@
   const selKey = (t) => {
     if (t.closest("#siteNotice")) return "aviso";
     const x = t.closest("[data-txt]"); if (x) return "txt:" + x.dataset.txt;
+    const q = t.closest(".faq-item[data-faq-id]"); if (q) return "faq:" + q.dataset.faqId;
     if (t.closest("[data-contact]")) return "contacto";
     if (t.closest(".tyc-doc")) return "txt:terminos.texto";
     return "";
@@ -207,6 +227,7 @@
     if (key === "aviso") els = $$("#siteNotice");
     else if (key === "contacto") els = $$("[data-contact]");
     else if (key === "txt:terminos.texto") els = $$(".tyc-doc");
+    else if (/^faq:[A-Za-z0-9-]+$/.test(key || "")) els = $$(`.faq-item[data-faq-id="${key.slice(4)}"]`);
     else if (/^txt:[a-z_0-9.]+$/i.test(key || "")) els = $$(`[data-txt="${key.slice(4)}"]`);
     els.forEach((e) => e.classList.add("ed-sel"));
     if (els[0]) els[0].scrollIntoView({ block: "center", behavior: "smooth" });
@@ -215,7 +236,7 @@
     window.addEventListener("message", (e) => {
       if (!EDITOR_ORIGINS.includes(e.origin) || e.source !== window.parent) return;
       const m = e.data || {};
-      if (m.t === "set") { S.texts = m.texts && typeof m.texts === "object" ? m.texts : {}; S.contact = validContact(m.contact); S.aviso = m.aviso && typeof m.aviso === "object" ? m.aviso : null; applyAll(); }
+      if (m.t === "set") { S.texts = m.texts && typeof m.texts === "object" ? m.texts : {}; S.contact = validContact(m.contact); S.aviso = m.aviso && typeof m.aviso === "object" ? m.aviso : null; S.faq = Array.isArray(m.faq) && m.faq.length ? m.faq : null; applyAll(); }
       else if (m.t === "hl") highlight(String(m.key || ""));
     });
     // Un toque en un texto lo elige; los links de la web no sacan de la página que se está editando
