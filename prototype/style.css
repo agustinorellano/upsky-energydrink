@@ -5337,4 +5337,4 @@ html.nl-open { overflow: hidden; }
   .nl-body { padding: 24px 20px 26px; }
 }
 @media (prefers-reduced-motion: reduce) { .nl-overlay, .nl-card { animation: none; } }
-.ed-mode .nl-overlay { display: none !important; }
+.ed-mode:not(.pv-mode) .nl-overlay { display: none !important; }

@@ -318,10 +318,22 @@
     }
   }
 
+  let pvPromo = null; // promoción que se está mirando desde el panel (si la base todavía no respondió, se aplica cuando responda)
+  // Vista previa de una promoción desde el panel (?editor=1&pv=1): se ve como si estuviera vigente, con su banner y los precios con descuento
+  document.addEventListener("upsky-pv", (e) => {
+    if (!e.detail || e.detail.kind !== "promo" || !document.documentElement.classList.contains("pv-mode")) return;
+    const d = e.detail.data || {};
+    pvPromo = { ...d, ocultar_desde: "" }; PROMOS = [pvPromo];
+    $$(".promo-strip").forEach((x) => x.remove());
+    promoBanner(PROMOS);
+    products((window.upskyCatalog && window.upskyCatalog.productos) || []);
+    const s = $(".promo-strip"); if (s) s.scrollIntoView({ block: "center", behavior: "smooth" });
+  });
+
   load().then((db) => {
     if (!db.__seeded) return; // base sin cargar: se deja el contenido del HTML
     window.upskyCatalog = db; document.dispatchEvent(new Event("upsky:catalog"));
-    PROMOS = db.promos || [];
+    PROMOS = pvPromo ? [pvPromo] : db.promos || [];
     products(db.productos || []);
     promoBanner(PROMOS);
     wholesale(db.mayorista || [], db.pasos_negocios || []);

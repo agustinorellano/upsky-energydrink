@@ -46,6 +46,9 @@
   const EDITOR_ORIGINS = ["https://upsky-cms.vercel.app"];
   const IN_EDITOR = window.parent !== window && /(^|[?&])editor=1(&|$)/.test(location.search);
   if (IN_EDITOR) document.documentElement.classList.add("ed-mode");
+  // Vista previa de una pieza (popup, aviso, promoción): la web real con la pieza que se está escribiendo, tal como la vería la gente (?editor=1&pv=1)
+  const IN_PV = IN_EDITOR && /(^|[?&])pv=1(&|$)/.test(location.search);
+  if (IN_PV) document.documentElement.classList.add("pv-mode");
 
   const S = (window.UPSKY_SITE = { contact: { ...DEFAULT_CONTACT }, texts: {}, aviso: null, faq: null, popup: null, fmtWa });
   S.waUrl = (text) => `https://wa.me/${S.contact.whatsapp}` + (text ? `?text=${encodeURIComponent(text)}` : "");
@@ -242,6 +245,11 @@
       const m = e.data || {};
       if (m.t === "set") { S.texts = m.texts && typeof m.texts === "object" ? m.texts : {}; S.contact = validContact(m.contact); S.aviso = m.aviso && typeof m.aviso === "object" ? m.aviso : null; S.faq = Array.isArray(m.faq) && m.faq.length ? m.faq : null; applyAll(); }
       else if (m.t === "hl") highlight(String(m.key || ""));
+      else if (m.t === "pv" && IN_PV && m.data && typeof m.data === "object") {
+        if (m.kind === "aviso") { S.aviso = m.data; applyNotice(); }
+        else if (m.kind === "popup") { S.popup = m.data; document.dispatchEvent(new CustomEvent("upsky-pv", { detail: { kind: "popup" } })); }
+        else if (m.kind === "promo") document.dispatchEvent(new CustomEvent("upsky-pv", { detail: { kind: "promo", data: m.data } }));
+      }
     });
     // Un toque en un texto lo elige; los links de la web no sacan de la página que se está editando
     document.addEventListener("click", (e) => {

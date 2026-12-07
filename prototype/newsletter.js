@@ -31,7 +31,7 @@
   function close(remember = true) {
     if (!node) return;
     const p = site().popup || {};
-    if (remember) lsSet({ until: Date.now() + num(p.repetir_dias, 1, 365, 14) * 864e5 });
+    if (remember && !inEditor()) lsSet({ until: Date.now() + num(p.repetir_dias, 1, 365, 14) * 864e5 });
     node.remove(); node = null; document.documentElement.classList.remove("nl-open");
     document.removeEventListener("keydown", onKey, true);
     if (prevFocus && prevFocus.isConnected) prevFocus.focus();
@@ -54,7 +54,8 @@
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { showErr("Revisá el mail: tiene que ser algo como nombre@correo.com"); form.elements.email.focus(); return; }
     btn.disabled = true;
     let ok = false;
-    if (form.elements.website.value) ok = true; // el campo escondido solo lo completan los robots: se les dice "listo" sin guardar nada
+    if (inEditor()) ok = true; // vista previa del panel: no se guarda ningún mail
+    else if (form.elements.website.value) ok = true; // el campo escondido solo lo completan los robots: se les dice "listo" sin guardar nada
     else {
       const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 8000);
       try {
@@ -64,16 +65,17 @@
       } catch (e) { /* sin conexión */ } finally { clearTimeout(t); }
     }
     if (!ok) { showErr("No pudimos guardar tu mail. Probá de nuevo en un rato."); btn.disabled = false; return; }
-    lsSet({ done: true });
+    if (!inEditor()) lsSet({ done: true });
     const body = form.closest(".nl-body");
     form.replaceWith(el("p", { className: "nl-ok", role: "status", textContent: str(p.exito, 160) || "¡Listo! Ya estás suscripto." }), el("button", { type: "button", className: "nl-btn nl-close", textContent: "Cerrar", onclick: () => close(false) }));
     const legal = body.querySelector(".nl-legal"); if (legal) legal.remove();
     const c = body.querySelector(".nl-close"); if (c) c.focus();
   }
 
-  function show() {
+  function show(force) {
     const p = site().popup;
-    if (node || !eligible(p)) return;
+    if (node && force === true) { node.remove(); node = null; document.documentElement.classList.remove("nl-open"); document.removeEventListener("keydown", onKey, true); }
+    if (node || (!(force === true && p) && !eligible(p))) return;
     prevFocus = document.activeElement;
     const x = el("button", { type: "button", className: "nl-x", textContent: "×", onclick: () => close() }); x.setAttribute("aria-label", "Cerrar");
     const form = el("form", { className: "nl-form", noValidate: true },
@@ -120,5 +122,7 @@
   }
 
   document.addEventListener("upsky-site", schedule);
+  // Vista previa desde el panel: muestra el popup que se está escribiendo, sin importar si está encendido ni si ya se cerró
+  document.addEventListener("upsky-pv", (e) => { if (e.detail && e.detail.kind === "popup" && document.documentElement.classList.contains("pv-mode")) show(true); });
   schedule();
 })();
