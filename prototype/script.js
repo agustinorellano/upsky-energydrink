@@ -1093,11 +1093,17 @@ document.addEventListener("DOMContentLoaded", () => {
         if (slider) {
           slider.dataset.userTouched = "1";
           const track = slider.querySelector(".media-slider-track");
-          track.scrollTo({ left: i * track.clientWidth, behavior: "smooth" });
+          const slides = Array.from(track.children);
+          const at = slides.findIndex((im) => im.dataset.color === opt.dataset.color);
+          track.scrollTo({ left: (at >= 0 ? at : i) * track.clientWidth, behavior: "smooth" });
         }
       });
     });
-    if (slider) slider.addEventListener("slidechange", (e) => select(e.detail.index));
+    if (slider) slider.addEventListener("slidechange", (e) => {
+      const im = slider.querySelector(".media-slider-track").children[e.detail.index];
+      const k = im ? opts.findIndex((o) => o.dataset.color === im.dataset.color) : e.detail.index;
+      select(k >= 0 ? k : e.detail.index);
+    });
     select(0);
   });
 });

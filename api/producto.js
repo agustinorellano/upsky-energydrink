@@ -78,13 +78,18 @@ function page(item, all, origin) {
 <meta name="twitter:description" content="${esc(desc)}">
 <meta name="twitter:image" content="${esc(abs(main))}">`;
   const picker = colors.length > 1 ? `<div class="color-picker pd-colors" role="radiogroup" aria-label="Color"><span class="color-picker-label">Color</span>${colors.map((c, i) => `<button type="button" class="color-opt${i === 0 ? " is-selected" : ""}" role="radio" aria-checked="${i === 0}" data-color="${esc(slugify(c))}" data-label="${esc(c.toLowerCase())}" data-img="${esc(colorImg(c, i))}"><i class="sw sw--${esc(slugify(c))}"></i>${esc(c)}</button>`).join("")}</div>` : "";
-  const thumbs = !picker && imgs.length > 1 ? `<div class="pd-thumbs">${imgs.map((u, i) => `<button type="button" class="pd-thumb${i === 0 ? " is-on" : ""}" data-src="${esc(u)}" aria-label="Ver foto ${i + 1}"><img src="${esc(u)}" alt="" loading="lazy"></button>`).join("")}</div>` : "";
+  const isVaso = !mayor && item.tipo === "Vaso" && colors.length > 1;
+  const lifeColor = slugify(colors.find((c) => slugify(c) === "negro") || colors[0] || "");
+  const gallery = isVaso ? [{ src: "assets/vaso-lifestyle.webp", color: lifeColor, label: "Vaso en uso" }].concat(colors.map((c, i) => ({ src: colorImg(c, i), color: slugify(c), label: "Vaso " + c.toLowerCase() }))) : null;
+  const pageMain = gallery ? gallery[0].src : main;
+  const galThumbs = gallery ? `<div class="pd-thumbs">${gallery.map((g, i) => `<button type="button" class="pd-thumb${i === 0 ? " is-on" : ""}" data-src="${esc(g.src)}" data-color="${esc(g.color)}" aria-label="Ver foto: ${esc(g.label)}"><img src="${esc(g.src)}" alt="" loading="lazy"></button>`).join("")}</div>` : "";
+  const thumbs = galThumbs || (!picker && imgs.length > 1 ? `<div class="pd-thumbs">${imgs.map((u, i) => `<button type="button" class="pd-thumb${i === 0 ? " is-on" : ""}" data-src="${esc(u)}" aria-label="Ver foto ${i + 1}"><img src="${esc(u)}" alt="" loading="lazy"></button>`).join("")}</div>` : "");
   const maxAttr = !mayor && Number(item.max_por_pedido) ? ` data-max="${Number(item.max_por_pedido)}"` : "";
   const html = `
 <section class="pd">
   <div class="container pd-grid">
     <div class="pd-media">
-      <img id="pdMain" src="${esc(main)}" alt="${esc(item.nombre)}" width="900" height="900"${main.endsWith("logo.png") ? ' class="pd-ph"' : ""}>
+      <img id="pdMain" src="${esc(pageMain)}" alt="${esc(item.nombre)}" width="900" height="900"${pageMain.endsWith("logo.png") ? ' class="pd-ph"' : ""}>
       ${thumbs}
     </div>
     <div class="pd-info">
