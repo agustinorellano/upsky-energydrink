@@ -5374,3 +5374,24 @@ html.nl-open { overflow: hidden; }
 }
 .past-gal .pg-flag{object-position:75% 60%}
 .past-gal .pg-main{object-position:50% 62%}
+
+/* Eventos: tarjeta del evento realizado (lista) y cartel compacto */
+.pastc-sec{margin:8px 0 26px}
+.pastc{display:grid;grid-template-columns:1.1fr 1fr;gap:0;border-radius:28px;overflow:hidden;background:#fff;border:1px solid #e4e4e9;text-decoration:none;color:inherit;transition:transform .2s,box-shadow .2s}
+.pastc:hover{transform:translateY(-3px);box-shadow:0 18px 44px rgba(10,10,12,.14)}
+.pastc-img{display:block;overflow:hidden;aspect-ratio:16/10}
+.pastc-img img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s;object-position:50% 62%}
+.pastc:hover .pastc-img img{transform:scale(1.06)}
+.pastc-body{display:flex;flex-direction:column;justify-content:center;gap:10px;padding:clamp(22px,3.4vw,44px)}
+.pastc-tag{align-self:flex-start;padding:6px 14px;border-radius:999px;background:#f6f6f8;font-weight:800;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--primary-color)}
+.pastc h2{margin:0;font:700 clamp(1.5rem,2.6vw,2.2rem)/1.1 Oswald,sans-serif;text-transform:uppercase;color:#0a0a0c}
+.pastc-line{color:#4a4a53;line-height:1.5}
+.pastc-more{display:inline-flex;align-items:center;gap:8px;margin-top:6px;font-weight:800;color:var(--primary-color)}
+.pastc-more svg{width:20px;height:20px}
+.soon--sm{margin:18px 0 30px;padding:clamp(22px,3vw,34px) clamp(18px,4vw,40px);border-radius:24px}
+.soon--sm .soon-ic{width:44px;height:44px;margin-bottom:12px;box-shadow:0 0 0 6px rgba(236,31,122,.18),0 8px 24px rgba(236,31,122,.45)}
+.soon--sm .soon-ic svg{width:22px;height:22px}
+.soon--sm h2{font-size:clamp(1.4rem,3vw,2.1rem);margin-bottom:8px}
+.soon--sm p{margin-bottom:16px;font-size:.98rem}
+.past-back{display:inline-block;margin:0 0 22px;font-weight:800;color:var(--primary-color)}
+@media (max-width:820px){.pastc{grid-template-columns:1fr}}
