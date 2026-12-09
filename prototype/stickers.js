@@ -9,12 +9,17 @@
       { to: "#faq-home", s: "emblema", x: "left:14%", y: "top:-50px", w: 96, r: -8, d: .9 },
       { to: "#contacto", s: "logotipo", x: "right:10%", y: "top:-58px", w: 112, r: 7, d: .3, m: 1 },
     ],
+    eventos: [
+      { to: "#agenda", s: "emblema", x: "right:2.5%", y: "top:260px", w: 92, r: 10, d: .5, min: 1240 },
+      { to: "#agenda", s: "logotipo", x: "left:2%", y: "top:640px", w: 110, r: -9, d: 1.1, min: 1240 },
+      { to: ".site-footer", s: "rayo", x: "right:12%", y: "top:-48px", w: 84, r: 12, d: .8, m: 1 },
+    ],
     catalogo: [
       { to: ".site-footer", s: "emblema", x: "left:10%", y: "top:-48px", w: 96, r: -10, d: 1, m: 1 },
     ],
   };
   const path = location.pathname.replace(/\/+$/, "");
-  const page = /\/catalogo(\.html)?$/.test(path) ? "catalogo" : (path === "" || /\/index(\.html)?$/.test(path)) ? "index" : "";
+  const page = /\/catalogo(\.html)?$/.test(path) ? "catalogo" : /\/eventos(\.html)?$/.test(path) ? "eventos" : (path === "" || /\/index(\.html)?$/.test(path)) ? "index" : "";
   const list = SET[page];
   if (!list) return;
   const small = window.matchMedia("(max-width: 700px)").matches;
@@ -22,6 +27,7 @@
   const made = [];
   list.forEach((c) => {
     if (small && !c.m) return;
+    if (c.min && window.innerWidth < c.min) return;
     const host = document.querySelector(c.to);
     if (!host) return;
     if (getComputedStyle(host).position === "static") host.style.position = "relative";
