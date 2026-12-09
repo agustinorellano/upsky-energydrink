@@ -1572,3 +1572,43 @@ document.addEventListener("DOMContentLoaded", () => {
   document.addEventListener("upsky:events-updated", run);
   document.addEventListener("click", (ev) => document.querySelectorAll(".agm[open]").forEach((d) => { if (!d.contains(ev.target)) d.open = false; }));
 })();
+
+// Eventos: carrusel de fotos del evento realizado (flechas en escritorio, deslizar en el celular).
+(() => {
+  const g = document.getElementById("pastGal");
+  if (!g) return;
+  const wrap = g.parentElement, prev = wrap.querySelector(".pg-prev"), next = wrap.querySelector(".pg-next");
+  const upd = () => {
+    prev.hidden = g.scrollLeft < 8;
+    next.hidden = g.scrollLeft + g.clientWidth >= g.scrollWidth - 8;
+  };
+  const step = (d) => g.scrollBy({ left: d * g.clientWidth * 0.8, behavior: "smooth" });
+  prev.addEventListener("click", () => step(-1));
+  next.addEventListener("click", () => step(1));
+  g.addEventListener("scroll", upd, { passive: true });
+  window.addEventListener("resize", upd);
+  upd();
+
+  // Avance automático (se pausa al tocar o pasar el mouse, y respeta "reducir movimiento").
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (still || !("IntersectionObserver" in window)) return;
+  let timer = null, paused = false, resume = null, visible = false;
+  const tick = () => {
+    if (paused || !visible || document.hidden) return;
+    const atEnd = g.scrollLeft + g.clientWidth >= g.scrollWidth - 8;
+    if (atEnd) g.scrollTo({ left: 0, behavior: "smooth" });
+    else step(1);
+  };
+  const start = () => { if (!timer) timer = setInterval(tick, 4200); };
+  const hold = () => { paused = true; clearTimeout(resume); };
+  const release = (ms) => { clearTimeout(resume); resume = setTimeout(() => { paused = false; }, ms); };
+  g.addEventListener("pointerenter", hold);
+  g.addEventListener("pointerleave", () => release(1500));
+  g.addEventListener("focusin", hold);
+  g.addEventListener("focusout", () => release(1500));
+  g.addEventListener("touchstart", hold, { passive: true });
+  g.addEventListener("touchend", () => release(6000), { passive: true });
+  [prev, next].forEach((b) => b.addEventListener("click", () => { hold(); release(6000); }));
+  new IntersectionObserver((es) => { visible = es[0].isIntersecting; }, { threshold: 0.4 }).observe(wrap);
+  start();
+})();
