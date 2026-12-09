@@ -115,8 +115,8 @@
 <section class="evl-top" id="inicio-eventos">
   <div class="container">
     <p class="page-hero-eyebrow">UP SKY · Eventos</p>
-    <h1 class="page-hero-title"><span>Sumate al</span> <span class="page-hero-accent">movimiento.</span></h1>
-    <p class="evl-lead">Activaciones, degustaciones y presencia de UP SKY. Enterate primero de las próximas fechas.</p>
+    <h1 class="page-hero-title"><span data-txt="eventos.titulo">Sumate al</span> <span class="page-hero-accent" data-txt="eventos.resaltado">movimiento.</span></h1>
+    <p class="evl-lead" data-txt="eventos.bajada">Activaciones, degustaciones y presencia de UP SKY. Enterate primero de las próximas fechas.</p>
   </div>
 </section>
 
@@ -131,15 +131,15 @@
     <div class="soon" id="evEmpty">
       <div class="soon-ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="translate(0 .5)"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/><path d="M12.5 12l-2 3h3l-2 3"/></g></svg></div>
       <p class="soon-k">Agenda UP SKY</p>
-      <h2>Próximamente <span>eventos</span></h2>
-      <p>Estamos armando las próximas activaciones y degustaciones. Seguinos en Instagram y enterate primero de fechas y lugares.</p>
+      <h2><span class="t-plain" data-txt="eventos.vacio_titulo">Próximamente</span> <span data-txt="eventos.vacio_resaltado">eventos</span></h2>
+      <p data-txt="eventos.vacio_texto">Estamos armando las próximas activaciones y degustaciones. Seguinos en Instagram y enterate primero de fechas y lugares.</p>
       <div class="soon-actions"><a class="btn btn-primary" href="https://www.instagram.com/upskyenergydrink/" target="_blank" rel="noopener">Seguinos en Instagram</a></div>
     </div>
 
 
     <section class="agl" id="calendario" hidden aria-label="Agenda de próximos eventos">
       <div class="agl-head agl-head--row">
-        <h2 class="evl-h">Próximas fechas</h2>
+        <h2 class="evl-h" data-txt="eventos.fechas_titulo">Próximas fechas</h2>
       </div>
       <div class="agc-grid" id="aglList"></div>
       <p class="evl-empty" id="aglEmpty" hidden></p>
@@ -184,7 +184,7 @@
       <div class="footer-col">
         <h3>¿Querés pedir?</h3>
         <a href="https://wa.me/5493454143901" target="_blank" rel="noopener" class="footer-pill">WhatsApp <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16.004 3C9.377 3 4 8.373 4 15c0 2.31.653 4.47 1.786 6.307L4 29l7.86-1.75A11.94 11.94 0 0 0 16.004 27C22.63 27 28 21.627 28 15S22.63 3 16.004 3Zm0 21.818a9.78 9.78 0 0 1-4.99-1.363l-.358-.213-4.663 1.039 1.02-4.55-.234-.372A9.77 9.77 0 0 1 5.182 15c0-5.964 4.858-10.818 10.822-10.818S26.818 9.036 26.818 15 21.968 24.818 16.004 24.818Zm5.98-7.34c-.327-.164-1.938-.957-2.239-1.066-.3-.11-.518-.164-.737.163-.218.328-.845 1.066-1.036 1.285-.19.218-.382.246-.709.082-.327-.164-1.379-.508-2.627-1.62-.971-.866-1.627-1.935-1.818-2.263-.19-.328-.02-.505.144-.668.148-.147.327-.382.49-.573.164-.192.218-.328.327-.546.109-.219.055-.41-.027-.573-.082-.164-.737-1.775-1.01-2.431-.266-.64-.537-.554-.737-.564l-.628-.011c-.218 0-.573.082-.873.41-.3.327-1.145 1.12-1.145 2.73 0 1.61 1.173 3.166 1.336 3.385.164.219 2.31 3.527 5.598 4.945.782.338 1.393.54 1.869.69.785.25 1.5.215 2.065.13.63-.094 1.938-.792 2.211-1.557.273-.765.273-1.42.191-1.557-.082-.137-.3-.219-.627-.383Z" fill="currentColor"/></svg></a>
-        <a href="https://www.instagram.com/upskyenergydrink/" target="_blank" rel="noopener" class="footer-pill">@upskyenergydrink <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg></a>
+        <a href="https://www.instagram.com/upskyenergydrink/" target="_blank" rel="noopener" class="footer-pill"><span data-contact="instagram">@upskyenergydrink</span> <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg></a>
       </div>
     </div>
     <p class="footer-legal">© 2026 UP SKY Energy Drink – Marca registrada · <a href="terminos.html">Términos y condiciones</a> <a href="arrepentimiento.html" class="footer-arrep">Botón de arrepentimiento</a></p>
@@ -204,6 +204,8 @@
   </svg>
 </a>
 
+<script src="site-config.js"></script>
+<script src="newsletter.js" defer></script>
 <script src="script.js"></script>
 <script src="cms.js" defer></script>
 <script src="assistant.js"></script>

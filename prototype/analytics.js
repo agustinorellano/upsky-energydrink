@@ -11,6 +11,8 @@
     url: "https://stwyjbxmkwgwjwmctpki.supabase.co",
     key: "sb_publishable_CiDNlwCOX3-z2I59TQg8BA_zJTqZj8P", // pública: solo permite AGREGAR eventos
   };
+  // La vista previa del editor del panel (la web dentro de un marco, con ?editor=1) no es una visita.
+  if (window.parent !== window && /(^|[?&])editor=1(&|$)/.test(location.search)) return;
   // No contamos pruebas locales ni a quien pidió no ser rastreado.
   if (location.protocol === "file:" || /^(localhost|127\.|0\.0\.0\.0)/.test(location.hostname)) return;
   if (navigator.doNotTrack === "1" || window.doNotTrack === "1") return;

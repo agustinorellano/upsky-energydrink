@@ -253,7 +253,7 @@
     const sh = $(".evp-share", root);
     if (sh) { sh.dataset.url = `evento.html#${encodeURIComponent(e.id)}`; sh.dataset.title = e.nombre; }
     const wa = $('a[href^="https://wa.me"]', root);
-    if (wa) wa.href = `https://wa.me/5493454143901?text=${encodeURIComponent(`Hola! Quiero saber más del evento "${e.nombre}" de UP SKY.`)}`;
+    if (wa) wa.href = `https://wa.me/${(window.UPSKY_SITE && window.UPSKY_SITE.contact.whatsapp) || "5493454143901"}?text=${encodeURIComponent(`Hola! Quiero saber más del evento "${e.nombre}" de UP SKY.`)}`;
     const cover = $(".evp-frame", root);
     if (cover && e.imagen_1) cover.innerHTML = `<img src="${esc(e.imagen_1)}" alt="${esc(e.nombre)}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">`;
   }
@@ -318,10 +318,22 @@
     }
   }
 
+  let pvPromo = null; // promoción que se está mirando desde el panel (si la base todavía no respondió, se aplica cuando responda)
+  // Vista previa de una promoción desde el panel (?editor=1&pv=1): se ve como si estuviera vigente, con su banner y los precios con descuento
+  document.addEventListener("upsky-pv", (e) => {
+    if (!e.detail || e.detail.kind !== "promo" || !document.documentElement.classList.contains("pv-mode")) return;
+    const d = e.detail.data || {};
+    pvPromo = { ...d, ocultar_desde: "" }; PROMOS = [pvPromo];
+    $$(".promo-strip").forEach((x) => x.remove());
+    promoBanner(PROMOS);
+    products((window.upskyCatalog && window.upskyCatalog.productos) || []);
+    const s = $(".promo-strip"); if (s) s.scrollIntoView({ block: "center", behavior: "smooth" });
+  });
+
   load().then((db) => {
     if (!db.__seeded) return; // base sin cargar: se deja el contenido del HTML
     window.upskyCatalog = db; document.dispatchEvent(new Event("upsky:catalog"));
-    PROMOS = db.promos || [];
+    PROMOS = pvPromo ? [pvPromo] : db.promos || [];
     products(db.productos || []);
     promoBanner(PROMOS);
     wholesale(db.mayorista || [], db.pasos_negocios || []);

@@ -11,7 +11,7 @@
       "Nombre: " + g("nombre"), "Email: " + g("email"), g("tel") && "Teléfono: " + g("tel"),
       "Pedido / producto: " + g("pedido"), g("compra") && "Fecha de compra: " + g("compra"),
       g("recepcion") && "Fecha de recepción: " + g("recepcion"), g("motivo") && "Motivo: " + g("motivo")].filter(Boolean).join("\n");
-    if (via === "mail") location.href = "mailto:upskyenergydrink@gmail.com?subject=" + encodeURIComponent("Botón de arrepentimiento - " + g("nombre")) + "&body=" + encodeURIComponent(lines);
-    else window.open("https://wa.me/5493454143901?text=" + encodeURIComponent(lines), "_blank", "noopener");
+    if (via === "mail") location.href = "mailto:" + ((window.UPSKY_SITE && window.UPSKY_SITE.contact.email) || "upskyenergydrink@gmail.com") + "?subject=" + encodeURIComponent("Botón de arrepentimiento - " + g("nombre")) + "&body=" + encodeURIComponent(lines);
+    else window.open("https://wa.me/" + ((window.UPSKY_SITE && window.UPSKY_SITE.contact.whatsapp) || "5493454143901") + "?text=" + encodeURIComponent(lines), "_blank", "noopener");
   });
 })();
