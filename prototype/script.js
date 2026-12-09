@@ -986,7 +986,7 @@ document.addEventListener("DOMContentLoaded", () => {
 // Botón "Compartir" sobre la imagen de cada card (catálogo y mayorista).
 // Móvil: hoja nativa de compartir. Escritorio: copia el enlace directo a la card.
 document.addEventListener("DOMContentLoaded", () => {
-  const cards = document.querySelectorAll(".product-grid [data-id], .price-grid [data-id]");
+  const cards = document.querySelectorAll(".product-grid [data-id], .price-grid [data-id], .home-widgets [data-id]");
   if (!cards.length) return;
 
   let toast;
@@ -1036,7 +1036,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // Delegado: también funciona en cards creadas por el CMS. Si la card tiene enlace propio
   // (data-share-url, /p/...), se comparte ese; si no, el enlace a la card dentro de la página.
   document.addEventListener("click", async (e) => {
-    const btn = e.target.closest(".product-grid .share-btn, .price-grid .share-btn");
+    const btn = e.target.closest(".product-grid .share-btn, .price-grid .share-btn, .home-widgets .share-btn");
     if (!btn) return;
     const card = btn.closest("[data-id]");
     if (!card) return;
