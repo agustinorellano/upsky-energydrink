@@ -645,6 +645,82 @@ document.addEventListener("DOMContentLoaded", () => {
 
     let cart = loadCart(); // { [id]: { name, price, qty } }
 
+    // ── Cupón de descuento ──
+    // Los cupones los crea el equipo en el panel y NO se pueden leer desde la web: solo se pregunta por un código (coupon_check) y, cuando se manda
+    // el pedido por WhatsApp, se avisa que se usó (coupon_redeem). El descuento se calcula acá con lo que respondió la base y se vuelve a calcular
+    // si cambia el carrito.
+    const CP = { url: "https://stwyjbxmkwgwjwmctpki.supabase.co", key: "sb_publishable_CiDNlwCOX3-z2I59TQg8BA_zJTqZj8P", store: "upsky-coupon", sent: "upsky-coupon-sent" };
+    const cpGet = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+    const cpSet = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch { /* sin almacenamiento: el cupón vale solo en esta página */ } };
+    const cpOk = (c) => c && /^[A-Z0-9-]{3,24}$/.test(c.code) && (c.kind === "percent" || c.kind === "fixed") && Number(c.value) > 0 && Number(c.min) >= 0;
+    let coupon = cpOk(cpGet(CP.store)) ? cpGet(CP.store) : null;
+    const couponDiscount = (sub) => {
+      if (!coupon || sub <= 0 || sub < coupon.min) return 0;
+      return coupon.kind === "percent" ? Math.round((sub * coupon.value) / 100) : Math.min(coupon.value, sub);
+    };
+    const CP_MSG = {
+      invalid: "Ese cupón no existe o no está activo.",
+      expired: "Ese cupón ya venció.",
+      not_started: "Ese cupón todavía no está disponible.",
+      used_up: "Ese cupón ya no tiene usos disponibles.",
+      busy: "Hay muchos intentos seguidos. Probá de nuevo en unos minutos.",
+      net: "No pudimos revisar el cupón. Probá de nuevo.",
+    };
+    const cpRpc = async (fn, body, keepalive) => {
+      const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 8000);
+      try {
+        const r = await fetch(`${CP.url}/rest/v1/rpc/${fn}`, { method: "POST", headers: { apikey: CP.key, "Content-Type": "application/json" }, body: JSON.stringify(body), signal: ctl.signal, keepalive: !!keepalive });
+        return r.ok ? await r.json() : null;
+      } catch { return null; } finally { clearTimeout(t); }
+    };
+    const cpEl = {};
+    (function buildCoupon() {
+      const footer = cartDrawer.querySelector(".cart-footer"), row = footer && footer.querySelector(".cart-total-row");
+      if (!footer || !row) return;
+      const mk = (tag, props, ...kids) => { const e = document.createElement(tag); Object.assign(e, props || {}); kids.forEach((k) => e.append(k)); return e; };
+      cpEl.toggle = mk("button", { type: "button", className: "cart-coupon-toggle", textContent: "¿Tenés un cupón?" }); cpEl.toggle.setAttribute("aria-expanded", "false");
+      cpEl.input = mk("input", { type: "text", id: "couponInput", maxLength: 24, placeholder: "Código del cupón", autocomplete: "off", autocapitalize: "characters", spellcheck: false });
+      cpEl.input.setAttribute("aria-label", "Código del cupón");
+      cpEl.form = mk("form", { className: "cart-coupon-form", hidden: true, noValidate: true }, cpEl.input, mk("button", { type: "submit", className: "cart-coupon-apply", textContent: "Aplicar" }));
+      cpEl.msg = mk("p", { className: "cart-coupon-msg", hidden: true }); cpEl.msg.setAttribute("role", "status");
+      cpEl.code = mk("b"); cpEl.remove = mk("button", { type: "button", className: "cart-coupon-x", textContent: "Quitar" }); cpEl.remove.setAttribute("aria-label", "Quitar el cupón");
+      cpEl.on = mk("div", { className: "cart-coupon-on", hidden: true }, mk("span", {}, "Cupón ", cpEl.code, " aplicado"), cpEl.remove);
+      cpEl.sub = mk("span", { id: "cartSubtotal" }); cpEl.subRow = mk("div", { className: "cart-sub-row", hidden: true }, mk("span", { textContent: "Subtotal" }), cpEl.sub);
+      cpEl.disc = mk("span", { id: "cartDiscount" }); cpEl.discRow = mk("div", { className: "cart-disc-row", hidden: true }, mk("span", { textContent: "Descuento del cupón" }), cpEl.disc);
+      const wrap = mk("div", { className: "cart-coupon", id: "cartCoupon" }, cpEl.toggle, cpEl.form, cpEl.msg, cpEl.on);
+      row.before(wrap, cpEl.subRow, cpEl.discRow);
+      const say = (t, bad) => { cpEl.msg.textContent = t || ""; cpEl.msg.hidden = !t; cpEl.msg.classList.toggle("is-bad", !!bad); };
+      cpEl.say = say;
+      cpEl.toggle.addEventListener("click", () => { const open = cpEl.form.hidden; cpEl.form.hidden = !open; cpEl.toggle.setAttribute("aria-expanded", String(open)); if (open) cpEl.input.focus(); });
+      cpEl.remove.addEventListener("click", () => { coupon = null; cpSet(CP.store, null); say(""); renderCart(); });
+      cpEl.form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const code = cpEl.input.value.trim().toUpperCase().replace(/\s+/g, "");
+        const sub = Object.keys(cart).reduce((n, id) => n + lineTotal(cart[id]), 0);
+        if (!code) { say("Escribí el código del cupón.", true); return; }
+        if (sub <= 0) { say("Sumá productos al carrito para usar un cupón.", true); return; }
+        const btn = cpEl.form.querySelector("button"); btn.disabled = true; say("Revisando…");
+        const r = await cpRpc("coupon_check", { p_code: code, p_total: sub });
+        btn.disabled = false;
+        if (!r) { say(CP_MSG.net, true); return; }
+        if (!r.ok) { say(r.reason === "min" ? `Con este cupón la compra mínima es ${formatPrice(Number(r.min_total) || 0)}.` : CP_MSG[r.reason] || CP_MSG.invalid, true); return; }
+        coupon = { code: String(r.code), kind: r.kind, value: Number(r.value), min: Number(r.min_total) || 0 };
+        if (!cpOk(coupon)) { coupon = null; say(CP_MSG.invalid, true); return; }
+        cpSet(CP.store, coupon); cpEl.input.value = ""; cpEl.form.hidden = true; cpEl.toggle.setAttribute("aria-expanded", "false"); say(""); renderCart();
+      });
+    })();
+    // Muestra el subtotal, el descuento y el aviso si todavía no llega a la compra mínima. Devuelve el total a pagar.
+    function paintCoupon(subtotal) {
+      const disc = couponDiscount(subtotal), has = !!coupon && !!cpEl.on;
+      if (!cpEl.on) return subtotal;
+      cpEl.on.hidden = !has; cpEl.toggle.hidden = has; if (has) { cpEl.form.hidden = true; cpEl.code.textContent = coupon.code; }
+      cpEl.subRow.hidden = !(has && disc > 0); cpEl.discRow.hidden = !(has && disc > 0);
+      cpEl.sub.textContent = formatPrice(subtotal); cpEl.disc.textContent = "-" + formatPrice(disc);
+      if (has && disc === 0 && subtotal > 0 && subtotal < coupon.min) cpEl.say(`Sumá ${formatPrice(coupon.min - subtotal)} para usar el cupón (compra mínima ${formatPrice(coupon.min)}).`, true);
+      else if (has && cpEl.msg.classList.contains("is-bad") && cpEl.msg.textContent.startsWith("Sumá")) cpEl.say("");
+      return subtotal - disc;
+    }
+
     function renderCart() {
       const ids = Object.keys(cart);
       const totalQty = ids.reduce((sum, id) => sum + cart[id].qty, 0);
@@ -653,7 +729,7 @@ document.addEventListener("DOMContentLoaded", () => {
       cartDrawer.classList.toggle("is-empty", ids.length === 0);
       cartCount.textContent = String(totalQty);
       cartCount.hidden = totalQty === 0;
-      cartTotalEl.textContent = formatPrice(totalPrice);
+      cartTotalEl.textContent = formatPrice(paintCoupon(totalPrice));
 
       cartItemsEl.innerHTML = "";
       if (ids.length === 0) {
@@ -783,11 +859,13 @@ document.addEventListener("DOMContentLoaded", () => {
         const d = discountFor(cart[id]);
         return `- ${cart[id].name} x${cart[id].qty}${d ? ` (${d}% OFF)` : ""}`;
       });
-      const total = ids.reduce((sum, id) => sum + lineTotal(cart[id]), 0);
+      const subtotal = ids.reduce((sum, id) => sum + lineTotal(cart[id]), 0);
+      const disc = couponDiscount(subtotal), total = subtotal - disc;
 
       let message =
         "Hola! Quiero hacer este pedido:\n" +
         lines.join("\n") +
+        (disc > 0 ? `\nSubtotal: ${formatPrice(subtotal)}\nCupón ${coupon.code}: -${formatPrice(disc)}` : "") +
         `\nTotal: ${formatPrice(total)}`;
 
       if (shippingForm) {
@@ -808,6 +886,14 @@ document.addEventListener("DOMContentLoaded", () => {
         `https://wa.me/${waNumber()}?text=${encodeURIComponent(message)}`,
         "_blank"
       );
+      // Avisa que el cupón se usó (una vez por pedido: si toca el botón dos veces seguidas no se cuenta doble). Si falla, el pedido sale igual.
+      if (disc > 0) {
+        const sig = `${coupon.code}|${subtotal}`, last = cpGet(CP.sent);
+        if (!last || last.sig !== sig || Date.now() - last.at > 10 * 60e3) {
+          cpSet(CP.sent, { sig, at: Date.now() });
+          cpRpc("coupon_redeem", { p_code: coupon.code, p_total: subtotal }, true);
+        }
+      }
     });
 
     // API para el Asistente UP SKY: sumar al carrito y abrir el panel desde el chat.

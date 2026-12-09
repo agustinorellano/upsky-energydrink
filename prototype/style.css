@@ -5338,3 +5338,20 @@ html.nl-open { overflow: hidden; }
 }
 @media (prefers-reduced-motion: reduce) { .nl-overlay, .nl-card { animation: none; } }
 .ed-mode:not(.pv-mode) .nl-overlay { display: none !important; }
+
+/* -- Cupón de descuento en el carrito. -- */
+.cart-coupon { display: grid; gap: 8px; }
+.cart-coupon-toggle { justify-self: start; padding: 4px 0; background: none; border: 0; color: var(--primary-color); font: 700 0.9rem Manrope, sans-serif; text-decoration: underline; cursor: pointer; }
+.cart-coupon-toggle[hidden], .cart-coupon-on[hidden], .cart-coupon-form[hidden], .cart-coupon-msg[hidden], .cart-sub-row[hidden], .cart-disc-row[hidden] { display: none; }
+.cart-coupon-form { display: flex; gap: 8px; }
+.cart-coupon-form input { flex: 1; min-width: 0; box-sizing: border-box; padding: 11px 14px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.28); background: rgba(255, 255, 255, 0.06); color: inherit; font: inherit; text-transform: uppercase; letter-spacing: 0.06em; }
+.cart-coupon-form input::placeholder { text-transform: none; letter-spacing: 0; opacity: 0.7; }
+.cart-coupon-apply { padding: 0 18px; border: 0; border-radius: 12px; background: var(--primary-color); color: #fff; font: 800 0.92rem Manrope, sans-serif; cursor: pointer; }
+.cart-coupon-apply:disabled { opacity: 0.6; cursor: default; }
+.cart-coupon-msg { margin: 0; font-size: 0.86rem; opacity: 0.9; }
+.cart-coupon-msg.is-bad { color: #ff9ab8; opacity: 1; }
+.cart-coupon-on { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 12px; background: rgba(236, 31, 122, 0.16); border: 1px solid rgba(236, 31, 122, 0.45); font-size: 0.92rem; }
+.cart-coupon-on b { letter-spacing: 0.06em; }
+.cart-coupon-x { background: none; border: 0; color: inherit; text-decoration: underline; font: 600 0.84rem Manrope, sans-serif; cursor: pointer; opacity: 0.85; }
+.cart-sub-row, .cart-disc-row { display: flex; justify-content: space-between; font-size: 0.95rem; opacity: 0.9; }
+.cart-disc-row { color: #7ee8a8; font-weight: 700; opacity: 1; }
