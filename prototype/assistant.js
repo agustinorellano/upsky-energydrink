@@ -273,9 +273,9 @@
     },
     comercio: async () => {
       state.topic = "compra por mayor"; refreshHuman("Soy comercio y quiero comprar por mayor.");
-      await say("Te llevo a <b>Para negocios</b>, donde elegís el volumen (desde 30 packs o pallets de 192) y comprás por mayor.");
+      await say("Te llevo a <b>Venta por mayor</b>, donde elegís el volumen (desde 30 packs o pallets de 192) y comprás por mayor.");
       setChips([
-        { label: "Ir a Para negocios", primary: true, run: () => go("comercio") },
+        { label: "Ir a Venta por mayor", primary: true, run: () => go("comercio") },
         { label: "Ver precios por mayor", run: () => go("mayor") },
         { label: "Hablar con una persona", run: () => go("persona") },
         ...back(),

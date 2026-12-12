@@ -93,7 +93,7 @@ function page(item, all, origin) {
       ${thumbs}
     </div>
     <div class="pd-info">
-      <a href="${mayor ? "negocios.html#mayorista" : "catalogo.html#productos"}" class="pd-back">← ${mayor ? "Para negocios" : "Catálogo"}</a>
+      <a href="${mayor ? "negocios.html#mayorista" : "catalogo.html#productos"}" class="pd-back">← ${mayor ? "Venta por mayor" : "Catálogo"}</a>
       <p class="pd-kicker">${mayor ? "Venta por mayor" : esc(item.tipo || "Producto")}${item.etiqueta ? ` · ${esc(item.etiqueta)}` : ""}</p>
       <h1>${esc(item.nombre)}</h1>
       ${item.presentacion ? `<p class="pd-sub">${esc(item.presentacion)}</p>` : ""}
