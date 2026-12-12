@@ -10,12 +10,12 @@
 
   /* ------------------------------ CONTENIDO ------------------------------ */
   const PRODUCTS = {
-    pack: { id: "pack1", name: "1 pack de energizante (6 botellas 355cc)", short: "Pack de 6 botellas", sub: "355 cc c/u", price: 14500, tiers: [[5, 5]], max: 10, img: "assets/pack-energizante.webp" },
+    pack: { id: "pack1", name: "1 pack de energizante (6 botellas 355cc)", short: "Pack de 6 botellas", sub: "355 cc c/u", price: 15000, tiers: [[5, 5]], max: 10, img: "assets/pack-energizante.webp" },
     "vaso-negro": { id: "vaso-negro", name: "1 vaso UP SKY (negro)", short: "Vaso UP SKY negro", sub: "Edición especial", price: 3200, tiers: [[5, 5], [10, 10]], group: "vaso", img: "assets/vaso-negro-foto.webp" },
     "vaso-rosa": { id: "vaso-rosa", name: "1 vaso UP SKY (rosa)", short: "Vaso UP SKY rosa", sub: "Edición especial", price: 3200, tiers: [[5, 5], [10, 10]], group: "vaso", img: "assets/vaso-rosa-foto.webp" },
     remera: { id: "remera1", name: "1 remera UP SKY", short: "Remera UP SKY", sub: "Algodón negro", price: 36500, tiers: [[5, 3], [10, 6]], img: "assets/remera-frente.webp" },
-    pallet: { id: "mayorpallet", name: "1 pallet (192 packs de 6 botellas 355cc c/u)", short: "1 pallet · 192 packs", sub: "6 botellas 355cc c/u", price: 2304000, tiers: [], img: "assets/logo.png" },
-    mayor30: { id: "mayor30", name: "30 packs de energizante (6 botellas 355cc c/u)", short: "30 packs por mayor", sub: "6 botellas 355cc c/u", price: 388500, tiers: [], img: "assets/pack-energizante.webp" },
+    pallet: { id: "mayorpallet", name: "1 pallet (192 packs de 6 botellas 355cc c/u)", short: "1 pallet · 192 packs", sub: "6 botellas 355cc c/u", price: 2400000, tiers: [], img: "assets/logo.png" },
+    mayor30: { id: "mayor30", name: "30 packs de energizante (6 botellas 355cc c/u)", short: "30 packs por mayor", sub: "6 botellas 355cc c/u", price: 405000, tiers: [], img: "assets/pack-energizante.webp" },
   };
 
   const FAQ = {
@@ -44,8 +44,8 @@
     taurina: "La taurina es de <b>400 mg cada 100 ml</b> (1.420 mg por botella). La que usamos es sintética, apta para dietas vegetarianas.",
     vitaminas: "Tiene vitaminas B3 (3 mg cada 100 ml) y B6 (0,6 mg cada 100 ml), y ácido ascórbico (vitamina C), que además ayuda a preservar el sabor.",
     ingredientes: "Agua carbonatada, sacarosa, glucosa, taurina, conservante (benzoato de sodio), saborizante, cafeína, antioxidante (ácido ascórbico), acidulante (ácido cítrico), regulador de acidez (bicarbonato de sodio) y vitaminas B3 y B6. Es el listado del rótulo.",
-    precios: "<b>Precios (sin envío)</b><br>Pack de 6 botellas: <b>$14.500</b> (5% OFF desde 5 packs, máx. 10)<br>Vaso UP SKY: <b>$3.200</b> (5% OFF desde 5, 10% OFF desde 10)<br>Remera UP SKY: <b>$36.500</b> (3% OFF desde 5, 6% OFF desde 10)",
-    mayor: "<b>Por mayor</b><br>30 packs: <b>$388.500</b> (4% OFF desde 31 packs, consultá por WhatsApp)<br>1 pallet de 192 packs: <b>$2.304.000</b><br>Envíos a todo el país. Pago por transferencia bancaria. Precios sin envío.",
+    precios: "<b>Precios (sin envío)</b><br>Pack de 6 botellas: <b>$15.000</b> (5% OFF desde 5 packs, máx. 10)<br>Vaso UP SKY: <b>$3.200</b> (5% OFF desde 5, 10% OFF desde 10)<br>Remera UP SKY: <b>$36.500</b> (3% OFF desde 5, 6% OFF desde 10)",
+    mayor: "<b>Por mayor</b><br>Desde 30 packs: <b>$13.500</b> cada pack (30 packs: <b>$405.000</b>)<br>1 pallet de 192 packs: <b>$12.500</b> cada pack (<b>$2.400.000</b>)<br>Envíos a todo el país. Pago por transferencia bancaria. Precios sin envío.",
     pago: "El pago es por <b>transferencia bancaria</b> únicamente. Los precios no incluyen envío y la entrega la coordinamos por WhatsApp. Enviamos a todo el país.",
     eventos: "Estamos armando la agenda de eventos. Las fechas y lugares se publican apenas se confirman.",
     saludo: "Hola, ¿cómo va? Contame qué necesitás.",
@@ -207,8 +207,8 @@
     { img: PRODUCTS.remera.img, name: "Remera UP SKY", note: tierNote(PRODUCTS.remera), price: money(PRODUCTS.remera.price) },
   ]);
   const PRICES_MAYOR = () => priceRows([
-    { img: PRODUCTS.pack.img, name: "30 packs de energizante", note: "4% OFF desde 31 packs · consultá por WhatsApp", price: money(PRODUCTS.mayor30.price) },
-    { img: PRODUCTS.pallet.img, name: "1 pallet · 192 packs", note: "6 botellas de 355 cc c/u", price: money(PRODUCTS.pallet.price) },
+    { img: PRODUCTS.pack.img, name: "30 packs de energizante", note: "$13.500 cada pack · desde 30 packs", price: money(PRODUCTS.mayor30.price) },
+    { img: PRODUCTS.pallet.img, name: "1 pallet · 192 packs", note: "$12.500 cada pack · 6 botellas de 355 cc c/u", price: money(PRODUCTS.pallet.price) },
   ]);
 
   // Precios y descuentos del CMS: si el sitio los cambió, el asistente responde lo mismo que la web.

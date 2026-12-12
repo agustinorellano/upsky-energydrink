@@ -53,7 +53,7 @@ desk('Catálogo','Catálogo · <span>banner y compra rápida</span>','Para quien
 ('cta','Pedir por WhatsApp','Pedido directo, con el mensaje armado.','tl'),
 ('quick','Compra rápida','Foto, precio, cantidad y “Agregar al carrito” del pack de 6, a la vista apenas se entra.','tr',0)],'Catálogo')
 desk('Catálogo','Catálogo · <span>productos y descuentos</span>','Cada card muestra precio sin envío y los descuentos por cantidad, que se aplican solos en el carrito.','cat-grid-d','cat-grid-d','upsky.com.ar/catalogo#productos',[
-('pack','Pack de 6 botellas','$14.500. 5% OFF desde 5 packs, máximo 10 por pedido.','tl',0),
+('pack','Pack de 6 botellas','$15.000. 5% OFF desde 5 packs, máximo 10 por pedido.','tl',0),
 ('vaso','Vaso UP SKY','$3.200. 5% OFF desde 5 y 10% OFF desde 10. Fotos con avance automático.','tl',0),
 ('color','Selector de color','Negro o rosa, con la foto correspondiente.','tr'),
 ('remera','Remera UP SKY','$36.500. 3% OFF desde 5 y 6% OFF desde 10. Fotos de frente y espalda que se arrastran.','tl',0),
@@ -84,8 +84,8 @@ desk('Para negocios','Para negocios · <span>banner</span>','Ocupa toda la panta
 ('ben','Beneficios','Desde 30 packs, pallets de 192 packs y pedido por WhatsApp.','tl',0),
 ('cue','Indicador “Ver productos”','Flecha animada que invita a seguir bajando.','tr')],'Para negocios')
 desk('Para negocios','Para negocios · <span>compra mayorista</span>','Dos formatos de volumen sobre un bloque claro, con compra directa al carrito.','neg-buy-d','neg-buy-d','upsky.com.ar/negocios#mayorista',[
-('c30','30 packs','$388.500 por 30 packs de 6 botellas. Cada card tiene su propia página para compartir.','tl',0),
-('pallet','Pallet completo','$2.304.000 por 192 packs. La foto del pallet está pendiente de recibir.','tl',0),
+('c30','30 packs','$13.500 por pack desde 30 packs ($405.000 los 30 packs de 6 botellas). Cada card tiene su propia página para compartir.','tl',0),
+('pallet','Pallet completo','$12.500 por pack en el pallet de 192 packs ($2.400.000). La foto del pallet está pendiente de recibir.','tl',0),
 ('note','Condiciones','Pago por transferencia bancaria y precios sin envío.','tl')],'Para negocios')
 desk('Para negocios','Para negocios · <span>cómo funciona</span>','Cuatro pasos para que el proceso se entienda de un vistazo.','neg-how-d','neg-how-d','upsky.com.ar/negocios#ya-podes',[
 ('title','“Comprar es simple.”','Título claro y breve.','tl'),

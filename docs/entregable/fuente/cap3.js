@@ -2,7 +2,7 @@ const http = require('http'), fs = require('fs'), path = require('path');
 const root = '/home/user/upsky-energydrink/prototype';
 const ids = { pack: '11111111-1111-4111-8111-111111111111', vaso: '22222222-2222-4222-8222-222222222222' };
 const rows = [
-  { id: ids.pack, section: 'productos', data: { nombre: '1 pack de energizante', presentacion: '6 botellas 355cc c/u', tipo: 'Pack', precio: 14500, max_por_pedido: 10, desc_desde_5: 5, etiqueta: 'Más elegido', detalles: 'Contenido: 6 botellas de 355 cc\nEnvase: botella de vidrio\nSabor: frutilla\nOrigen: Industria Argentina' }, position: 0 },
+  { id: ids.pack, section: 'productos', data: { nombre: '1 pack de energizante', presentacion: '6 botellas 355cc c/u', tipo: 'Pack', precio: 15000, max_por_pedido: 10, desc_desde_5: 5, etiqueta: 'Más elegido', detalles: 'Contenido: 6 botellas de 355 cc\nEnvase: botella de vidrio\nSabor: frutilla\nOrigen: Industria Argentina' }, position: 0 },
   { id: ids.vaso, section: 'productos', data: { nombre: '1 vaso UP SKY', presentacion: 'Edición especial', tipo: 'Vaso', precio: 3200, desc_desde_5: 5, desc_desde_10: 10, colores: 'Negro, Rosa', detalles: 'Edición especial\nColores: negro y rosa' }, position: 1 },
 ];
 const realFetch = global.fetch;
