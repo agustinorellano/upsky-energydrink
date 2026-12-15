@@ -1618,3 +1618,25 @@ document.addEventListener("DOMContentLoaded", () => {
   new IntersectionObserver((es) => { visible = es[0].isIntersecting; }, { threshold: 0.4 }).observe(wrap);
   start();
 })();
+
+// Eventos: cuenta regresiva ("faltan N días") del próximo evento de la lista y de su ficha.
+(() => {
+  const days = (iso) => {
+    const [y, m, d] = iso.split("-").map(Number);
+    const now = new Date();
+    const a = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+    return Math.round((Date.UTC(y, m - 1, d) - a) / 86400000);
+  };
+  const txt = (n) => (n > 1 ? `Faltan ${n} días` : n === 1 ? "Es mañana" : n === 0 ? "Es hoy" : "");
+  const tag = document.getElementById("nextTag");
+  if (tag && tag.dataset.date) {
+    const t = txt(days(tag.dataset.date));
+    if (t) tag.textContent = `${t} · 7 de marzo de 2027`;
+    else if (days(tag.dataset.date) < 0) tag.closest("section").hidden = true;
+  }
+  const c = document.getElementById("evdCount");
+  if (c) {
+    const n = days("2027-03-07");
+    c.textContent = n > 1 ? `${n} días` : n === 1 ? "1 día" : n === 0 ? "Es hoy" : "Ya se realizó";
+  }
+})();
