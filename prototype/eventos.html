@@ -117,6 +117,7 @@
     <p class="page-hero-eyebrow">UP SKY · Eventos</p>
     <h1 class="page-hero-title"><span data-txt="eventos.titulo">Sumate al</span> <span class="page-hero-accent" data-txt="eventos.resaltado">movimiento.</span></h1>
     <p class="evl-lead" data-txt="eventos.bajada">Activaciones, degustaciones y presencia de UP SKY. Enterate primero de las próximas fechas.</p>
+    <a class="evl-down" href="#proximo-evento" aria-label="Ver los eventos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
   </div>
 </section>
 
@@ -138,8 +139,9 @@
       <p class="evl-empty" id="aglEmpty" hidden></p>
     </section>
 
-    <section class="pastc-sec pastc-sec--next" id="proximo-evento" aria-labelledby="nextTitle">
-      <p class="past-k">Próximo evento</p>
+    <section class="pastc-sec pastc-sec--next evx" id="proximo-evento" aria-roledescription="carrusel" aria-label="Eventos de UP SKY">
+      <div class="evx-track" id="evxTrack">
+      <div class="evx-slide" role="group" aria-roledescription="diapositiva" aria-label="1 de 3"><p class="past-k">Próximo evento</p>
       <a class="pastc" href="evento-desafio-arroyo-molino.html" aria-labelledby="nextTitle">
         <span class="pastc-img"><img src="assets/evento-arroyo-molino-portada.webp" alt="" loading="lazy" width="1400" height="875"></span>
         <span class="pastc-body">
@@ -149,10 +151,8 @@
           <span class="pastc-more">Ver más <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
         </span>
       </a>
-    </section>
-
-    <section class="pastc-sec" id="asi-lo-vivimos" aria-labelledby="pastcTitle">
-      <p class="past-k">Así lo vivimos</p>
+      </div>
+      <div class="evx-slide" role="group" aria-roledescription="diapositiva" aria-label="2 de 3"><p class="past-k">Así lo vivimos</p>
       <a class="pastc" href="evento-ccisc-2026.html" aria-labelledby="pastcTitle2">
         <span class="pastc-img"><img src="assets/evento-ccisc-portada.webp" alt="" loading="lazy" width="1400" height="875"></span>
         <span class="pastc-body">
@@ -162,6 +162,8 @@
           <span class="pastc-more">Ver más <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
         </span>
       </a>
+      </div>
+      <div class="evx-slide" role="group" aria-roledescription="diapositiva" aria-label="3 de 3"><p class="past-k">Así lo vivimos</p>
       <a class="pastc" href="evento-estancia-paraiso.html" aria-labelledby="pastcTitle">
         <span class="pastc-img"><img src="assets/evento-paraiso-1.webp" alt="" loading="lazy" width="1400" height="787"></span>
         <span class="pastc-body">
@@ -171,6 +173,13 @@
           <span class="pastc-more">Ver más <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
         </span>
       </a>
+      </div>
+      </div>
+      <div class="evx-ctl">
+        <button class="evx-btn" id="evxPrev" type="button" aria-label="Evento anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="evx-dots" id="evxDots"></div>
+        <button class="evx-btn" id="evxNext" type="button" aria-label="Evento siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
     </section>
 
     <div class="soon soon--sm" id="evEmpty">

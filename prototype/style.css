@@ -5419,3 +5419,22 @@ html.nl-open { overflow: hidden; }
 .evd-data dt{font-weight:800;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--primary-color);padding-top:3px}
 .evd-data dd{margin:0;font-weight:600;color:#0a0a0c;line-height:1.45}
 
+
+/* Eventos: flecha del hero + carrusel */
+.evl-down{display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;margin-top:34px;border-radius:50%;background:var(--primary-color,#D11266);color:#fff;box-shadow:0 10px 30px rgba(236,31,122,.4);animation:evlBob 1.8s ease-in-out infinite;transition:transform .2s}
+.evl-down:hover{transform:scale(1.08)}
+.evl-down svg{width:26px;height:26px}
+@keyframes evlBob{0%,100%{translate:0 0}50%{translate:0 7px}}
+@media (prefers-reduced-motion:reduce){.evl-down{animation:none}}
+.evx{margin-top:34px;scroll-margin-top:110px}
+.evx-track{display:flex;gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:4px 2px 14px}
+.evx-track::-webkit-scrollbar{display:none}
+.evx-slide{flex:0 0 100%;scroll-snap-align:center;min-width:0}
+.evx-slide .past-k{margin-top:0}
+.evx-ctl{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:6px}
+.evx-btn{width:46px;height:46px;border-radius:50%;border:1px solid #d8d8df;background:#fff;color:#0a0a0c;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.evx-btn:hover{background:var(--primary-color,#D11266);border-color:transparent;color:#fff}
+.evx-btn svg{width:20px;height:20px}
+.evx-dots{display:flex;gap:8px}
+.evx-dot{width:9px;height:9px;border-radius:999px;border:0;padding:0;background:#c9c9d1;cursor:pointer;transition:width .25s,background .25s}
+.evx-dot.is-on{width:28px;background:var(--primary-color,#D11266)}

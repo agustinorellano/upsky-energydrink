@@ -1640,3 +1640,21 @@ document.addEventListener("DOMContentLoaded", () => {
     c.textContent = n > 1 ? `${n} días` : n === 1 ? "1 día" : n === 0 ? "Es hoy" : "Ya se realizó";
   }
 })();
+
+/* Eventos: carrusel de tarjetas */
+(function(){
+  const tr=document.getElementById("evxTrack"); if(!tr) return;
+  const sl=[...tr.children], dots=document.getElementById("evxDots");
+  const prev=document.getElementById("evxPrev"), next=document.getElementById("evxNext");
+  let cur=0, timer=null, hold=false;
+  sl.forEach((_,i)=>{const b=document.createElement("button");b.type="button";b.className="evx-dot";b.setAttribute("aria-label","Ir al evento "+(i+1));b.addEventListener("click",()=>go(i));dots.appendChild(b);});
+  function mark(){[...dots.children].forEach((d,i)=>d.classList.toggle("is-on",i===cur));}
+  function go(i){cur=(i+sl.length)%sl.length;tr.scrollTo({left:sl[cur].offsetLeft-tr.offsetLeft,behavior:"smooth"});mark();}
+  tr.addEventListener("scroll",()=>{const i=Math.round(tr.scrollLeft/(sl[0].offsetWidth+22));if(i!==cur&&i>=0&&i<sl.length){cur=i;mark();}},{passive:true});
+  prev.addEventListener("click",()=>go(cur-1)); next.addEventListener("click",()=>go(cur+1));
+  const sec=document.getElementById("proximo-evento");
+  ["mouseenter","focusin","touchstart"].forEach(e=>sec.addEventListener(e,()=>{hold=true;}));
+  ["mouseleave","focusout"].forEach(e=>sec.addEventListener(e,()=>{hold=false;}));
+  if(!matchMedia("(prefers-reduced-motion: reduce)").matches) timer=setInterval(()=>{if(!hold&&!document.hidden)go(cur+1);},6500);
+  mark();
+})();
