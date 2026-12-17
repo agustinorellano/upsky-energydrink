@@ -5444,3 +5444,15 @@ html.nl-open { overflow: hidden; }
 .evl-top > .container { width: 100%; }
 .evl-down { margin-top: 26px; }
 @media (max-width: 700px) { .evl-top { padding: 110px 0 60px; } }
+
+/* Eventos en desktop: tarjetas en fila de tres hacia abajo (celular sigue en carrusel) */
+@media (min-width: 901px) {
+  .evx-track { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; overflow: visible; scroll-snap-type: none; padding: 4px 0 0; }
+  .evx-slide { display: flex; flex-direction: column; }
+  .evx-slide .past-k { margin-bottom: 12px; }
+  .evx-slide .pastc { grid-template-columns: 1fr; flex: 1; }
+  .evx-slide .pastc-img { aspect-ratio: 16/10; }
+  .evx-slide .pastc-body { padding: 24px 24px 28px; justify-content: flex-start; }
+  .evx-slide .pastc h2 { font-size: clamp(1.3rem, 1.8vw, 1.7rem); }
+  .evx-ctl { display: none; }
+}

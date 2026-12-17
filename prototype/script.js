@@ -1655,6 +1655,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const sec=document.getElementById("proximo-evento");
   ["mouseenter","focusin","touchstart"].forEach(e=>sec.addEventListener(e,()=>{hold=true;}));
   ["mouseleave","focusout"].forEach(e=>sec.addEventListener(e,()=>{hold=false;}));
-  if(!matchMedia("(prefers-reduced-motion: reduce)").matches) timer=setInterval(()=>{if(!hold&&!document.hidden)go(cur+1);},6500);
+  if(!matchMedia("(prefers-reduced-motion: reduce)").matches) timer=setInterval(()=>{if(!hold&&!document.hidden&&matchMedia("(max-width: 900px)").matches)go(cur+1);},6500);
   mark();
 })();
