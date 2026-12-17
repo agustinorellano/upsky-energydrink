@@ -5455,3 +5455,9 @@ html.nl-open { overflow: hidden; }
 .cart-coupon-x { background: none; border: 0; color: inherit; text-decoration: underline; font: 600 0.84rem Manrope, sans-serif; cursor: pointer; opacity: 0.85; }
 .cart-sub-row, .cart-disc-row { display: flex; justify-content: space-between; font-size: 0.95rem; opacity: 0.9; }
 .cart-disc-row { color: #7ee8a8; font-weight: 700; opacity: 1; }
+
+/* Eventos: el hero entra completo en la pantalla (contenido centrado, flecha visible) */
+.evl-top { min-height: calc(100vh / 0.9 - 96px); min-height: calc(100svh / 0.9 - 96px); display: flex; align-items: center; padding: 50px 0 70px; }
+.evl-top > .container { width: 100%; }
+.evl-down { margin-top: 26px; }
+@media (max-width: 700px) { .evl-top { padding: 110px 0 60px; } }
