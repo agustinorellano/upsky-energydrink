@@ -5438,3 +5438,9 @@ html.nl-open { overflow: hidden; }
 .evx-dots{display:flex;gap:8px}
 .evx-dot{width:9px;height:9px;border-radius:999px;border:0;padding:0;background:#c9c9d1;cursor:pointer;transition:width .25s,background .25s}
 .evx-dot.is-on{width:28px;background:var(--primary-color,#D11266)}
+
+/* Eventos: el hero entra completo en la pantalla (contenido centrado, flecha visible) */
+.evl-top { min-height: calc(100vh / 0.9 - 96px); min-height: calc(100svh / 0.9 - 96px); display: flex; align-items: center; padding: 50px 0 70px; }
+.evl-top > .container { width: 100%; }
+.evl-down { margin-top: 26px; }
+@media (max-width: 700px) { .evl-top { padding: 110px 0 60px; } }
